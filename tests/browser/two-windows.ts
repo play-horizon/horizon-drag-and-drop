@@ -1,14 +1,14 @@
 /**
- * The `test` of the browser tests: a page that holds an iframe, and the window it opened, side by
- * side on a hidden screen, with cards to drag in each and the real pointer to drag them.
+ * The `test` of the browser tests: a page that holds an iframe, and the window it opened, with cards
+ * to drag in each and the system's pointer to drag them.
  * @module
  */
 import { type Page, test as base } from '@playwright/test';
 import type * as element from '../../src/element/index.ts';
 import type * as textSelection from '../../src/text-selection/index.ts';
 import type { DragLocation } from '../../src/types.ts';
-import { mainPage, servePages } from './pages.ts';
-import { openScreen, type Point, type Screen } from './screen.ts';
+import { framePage, mainPage, openerPage, secondPage, servePages } from './pages.ts';
+import { placeFrontWindow, type Point, type Rectangle, Screen } from './screen.ts';
 
 declare global {
 	interface Window {
@@ -30,10 +30,37 @@ declare global {
 	}
 }
 
-const secondWindow = { width: 600, height: 500, x: 1400, y: 50 };
+type WindowName = 'main' | 'second';
 
-/** Where the iframe is in the main window. */
-const iframeTop = 400;
+type Layout = {
+	places: Record<WindowName, Rectangle>;
+	/** Where the cards start in each window. */
+	cardsLeft: Record<WindowName, number>;
+};
+
+/** A click brings a window to the front, so neither covers the other. */
+const sideBySide: Layout = {
+	places: {
+		main: { x: 0, y: 40, width: 450, height: 400 },
+		second: { x: 500, y: 40, width: 450, height: 400 }
+	},
+	cardsLeft: { main: 0, second: 0 }
+};
+
+/**
+ * WebKit on Linux opens every window in the corner of the screen, and a click leaves them in their
+ * order: the second one covers the left of the main one, whose cards are on its right.
+ */
+const covered: Layout = {
+	places: {
+		main: { x: 0, y: 0, width: 950, height: 400 },
+		second: { x: 0, y: 0, width: 450, height: 400 }
+	},
+	cardsLeft: { main: 500, second: 0 }
+};
+
+/** Where the iframe starts in the main window, under its cards. */
+const iframeTop = 180;
 
 /** A drag moves in this many steps, as a hand does: a browser needs a few to start one. */
 const steps = 12;
@@ -41,69 +68,82 @@ const steps = 12;
 export class TwoWindows {
 	readonly page: Page;
 	readonly #screen: Screen;
-	readonly #origins: Record<'main' | 'second', Point>;
+	readonly #layout: Layout;
+	readonly #origins: Record<WindowName, Point>;
 	#position: Point = { x: 0, y: 0 };
 
-	private constructor(page: Page, screen: Screen, origins: Record<'main' | 'second', Point>) {
+	private constructor(
+		page: Page,
+		screen: Screen,
+		layout: Layout,
+		origins: Record<WindowName, Point>
+	) {
 		this.page = page;
 		this.#screen = screen;
+		this.#layout = layout;
 		this.#origins = origins;
 	}
 
-	static async open(page: Page, screen: Screen): Promise<TwoWindows> {
-		await page.goto(mainPage);
+	/**
+	 * Opens the main window from `opener`, then the second one from the main one. The opener's own
+	 * window is closed: a browser can bring it to the front late, over the two others.
+	 */
+	static async open(opener: Page, screen: Screen): Promise<TwoWindows> {
+		const isWebKit = opener.context().browser()?.browserType().name() === 'webkit';
+		const layout = isWebKit && process.platform === 'linux' ? covered : sideBySide;
+		const { places, cardsLeft } = layout;
+		await opener.goto(openerPage);
+		const page = await openWindow(opener, mainPage, places.main);
+		await opener.close();
 		await page.waitForFunction(() => window.library != null);
-		await page.evaluate(async (top) => {
-			const iframe = document.createElement('iframe');
-			iframe.src = '/frame';
-			iframe.style.cssText = `position: absolute; left: 0; top: ${top}px; width: 400px;
-				height: 300px; border: 0;`;
-			document.body.append(iframe);
-			await new Promise((resolve) => iframe.addEventListener('load', resolve, { once: true }));
-			window.iframe = iframe;
-		}, iframeTop);
-		await page.evaluate(async ({ width, height }) => {
-			const opened = window.open('/second', '', `popup,width=${width},height=${height}`);
-			if (!opened) {
-				throw new Error('the browser refused to open the second window');
-			}
-			window.second = opened;
-			await new Promise((resolve) => opened.addEventListener('load', resolve, { once: true }));
-		}, secondWindow);
-		await page.evaluate((top) => {
-			const frame = window.iframe.contentWindow as Window;
-			for (const [view, owner, offset] of [
-				[window, window, 0],
-				[frame, window, top],
-				[window.second, window.second, 0]
-			] as const) {
-				view.addEventListener('mousemove', (event) => {
-					const { pointer } = owner;
-					const x = event.clientX;
-					const y = event.clientY + offset;
-					// WebKit can tell the same place twice
-					if (pointer?.x !== x || pointer.y !== y) {
-						owner.pointerBefore = pointer;
-						owner.pointer = { x, y };
-					}
-				});
-			}
-		}, iframeTop);
+		const second = await openWindow(page, secondPage, places.second);
+		await page.evaluate(
+			async ({ left, top, framePage }) => {
+				const iframe = document.createElement('iframe');
+				iframe.src = framePage;
+				iframe.style.cssText = `position: absolute; left: ${left}px; top: ${top}px; width: 300px;
+					height: 200px; border: 0;`;
+				document.body.append(iframe);
+				await new Promise((resolve) => iframe.addEventListener('load', resolve, { once: true }));
+				window.iframe = iframe;
 
-		const { width, x, y } = secondWindow;
-		while ((await screen.send(`place ${width} ${x} ${y}`)) === 'missing') {
-			// the browser hasn't put its window on the screen yet
+				for (const [view, owner, x, y] of [
+					[window, window, 0, 0],
+					[iframe.contentWindow as Window, window, left, top],
+					[window.second, window.second, 0, 0]
+				] as const) {
+					view.addEventListener('mousemove', (event) => {
+						const { pointer } = owner;
+						const place = { x: event.clientX + x, y: event.clientY + y };
+						// WebKit can tell the same place twice
+						if (pointer?.x !== place.x || pointer.y !== place.y) {
+							owner.pointerBefore = pointer;
+							owner.pointer = place;
+						}
+					});
+				}
+			},
+			{ left: cardsLeft.main, top: iframeTop, framePage }
+		);
+
+		const origins = {} as Record<WindowName, Point>;
+		for (const [name, view] of [
+			['second', second],
+			['main', page]
+		] as const) {
+			const emptySpot = getEmptySpot(cardsLeft[name]);
+			const { x, y } = await guessOrigin(view);
+			origins[name] = await activateWindow(page, screen, name, {
+				x: x + emptySpot.x,
+				y: y + emptySpot.y
+			});
 		}
-
-		return new TwoWindows(page, screen, {
-			main: await findOrigin(page, screen, 'main', { x: 300, y: 300 }),
-			second: await findOrigin(page, screen, 'second', { x: x + 200, y: y + 250 })
-		});
+		return new TwoWindows(page, screen, layout, origins);
 	}
 
 	/** Adds the cards m1 and m2 to the main window, f1 and f2 to its iframe, s1 and s2 to the second window. */
 	async addCards(): Promise<void> {
-		await this.page.evaluate(() => {
+		await this.page.evaluate((mainLeft) => {
 			const { draggable, dropTargetForElements } = window.library;
 			const { monitorForElements, monitorForTextSelection } = window.library;
 			const { pointerOutsideOfPreview, setCustomNativeDragPreview } = window.library;
@@ -111,12 +151,12 @@ export class TwoWindows {
 			window.moveCount = 0;
 			window.hasPicture = true;
 
-			function addCard(view: Window, name: string, top: number) {
+			function addCard(view: Window, name: string, top: number, left = 0) {
 				const card = view.document.createElement('div');
 				card.id = name;
 				card.textContent = name;
-				card.style.cssText = `position: absolute; left: 100px; top: ${top}px; width: 200px;
-					height: 80px; background: orange;`;
+				card.style.cssText = `position: absolute; left: ${left + 50}px; top: ${top}px;
+					width: 200px; height: 50px; background: orange;`;
 				view.document.body.append(card);
 				draggable({
 					element: card,
@@ -136,13 +176,13 @@ export class TwoWindows {
 				});
 				dropTargetForElements({ element: card, getData: () => ({ name }) });
 			}
-			addCard(window, 'm1', 50);
-			addCard(window, 'm2', 200);
+			addCard(window, 'm1', 20, mainLeft);
+			addCard(window, 'm2', 100, mainLeft);
 			const frame = window.iframe.contentWindow as Window;
-			addCard(frame, 'f1', 50);
-			addCard(frame, 'f2', 200);
-			addCard(window.second, 's1', 50);
-			addCard(window.second, 's2', 200);
+			addCard(frame, 'f1', 20);
+			addCard(frame, 'f2', 100);
+			addCard(window.second, 's1', 20);
+			addCard(window.second, 's2', 100);
 
 			const getNames = (location: DragLocation) =>
 				location.dropTargets.map(({ data }) => data.name).join() || 'nothing';
@@ -157,59 +197,83 @@ export class TwoWindows {
 					window.events.push(`over ${getNames(location.current)}`),
 				onDrop: ({ location }) => window.events.push(`drop on ${getNames(location.current)}`)
 			});
-		});
+		}, this.#layout.cardsLeft.main);
+	}
+
+	/** Runs a function in the page, and gives its answer. */
+	async evaluate<Result>(run: () => Result): Promise<Result>;
+	async evaluate<Result, Argument>(
+		run: (argument: Argument) => Result,
+		argument: Argument
+	): Promise<Result>;
+	async evaluate(run: (argument: unknown) => unknown, argument?: unknown): Promise<unknown> {
+		const answer = this.page.evaluate(run, argument);
+		return this.#screen.isPressed ? this.#moveUntil(answer) : answer;
 	}
 
 	/**
-	 * Waits until the last event is `event`, with the pointer moving a little as a hand does, then
-	 * for a few moves more: a browser tells the system what a drop would do from the page's answer to
-	 * a first move, and hears of the system's by the next ones.
+	 * Moves the pointer a little until `answer` is there: on Windows, a browser with a drag going on
+	 * only answers while the pointer moves.
+	 */
+	async #moveUntil<Result>(answer: Promise<Result>): Promise<Result> {
+		let isAnswered = false;
+		const markAnswered = () => {
+			isAnswered = true;
+		};
+		answer.then(markAnswered, markAnswered);
+		for (let count = 0; !isAnswered; count++) {
+			const { x, y } = this.#position;
+			await this.#screen.move({ x: x + (count % 2), y });
+		}
+		return answer;
+	}
+
+	/**
+	 * Waits until the last event is `event`, then for a few moves more: a browser tells the system
+	 * what a drop would do from the page's answer to a first move, and hears of the system's by the
+	 * next ones.
 	 */
 	async waitForLast(event: string): Promise<void> {
-		await this.#moveUntil(() =>
-			this.page.evaluate((expected) => window.events.at(-1) === expected, event)
-		);
-		const target = (await this.page.evaluate(() => window.moveCount)) + 3;
-		await this.#moveUntil(() =>
-			this.page.evaluate((expected) => window.moveCount >= expected, target)
-		);
+		await this.waitUntil((expected) => window.events.at(-1) === expected, event);
+		const target = (await this.evaluate(() => window.moveCount)) + 3;
+		await this.waitUntil((expected) => window.moveCount >= expected, target);
 	}
 
-	/** Waits until `event` happened, with the pointer moving a little. */
+	/** Waits until `event` happened. */
 	async waitFor(event: string): Promise<void> {
-		await this.#moveUntil(() => this.hasEvent(event));
+		await this.waitUntil((expected) => window.events.includes(expected), event);
 	}
 
-	/** Moves the pointer a little, back and forth, until `isDone`. */
-	async #moveUntil(isDone: () => Promise<boolean>): Promise<void> {
-		const { x, y } = this.#position;
-		for (let count = 0; !(await isDone()); count++) {
-			await this.#screen.send(`move ${x + (count % 2)} ${y}`);
+	/** Waits until `isDone` is true in the page, with the pointer moving a little as a hand does. */
+	async waitUntil<Argument = undefined>(
+		isDone: (argument: Argument) => boolean,
+		argument?: Argument
+	): Promise<void> {
+		while (!(await this.#moveUntil(this.page.evaluate(isDone, argument as never)))) {
+			// the page is asked again
 		}
-	}
-
-	/** Keeps the pointer where it is, moving a little, until `isDone` is true in the page. */
-	async holdUntil(isDone: () => boolean): Promise<void> {
-		await this.#moveUntil(() => this.page.evaluate(isDone));
 	}
 
 	/** What happened since the last call. */
 	async takeEvents(): Promise<string[]> {
-		return this.page.evaluate(() => window.events.splice(0));
+		return this.evaluate(() => window.events.splice(0));
 	}
 
-	/** Moves the pointer straight to a point of a window. */
-	async moveTo(name: 'main' | 'second', point: Point): Promise<void> {
+	/** Moves the pointer straight to a point of a window, from where its cards start. */
+	async moveTo(name: WindowName, point: Point): Promise<void> {
 		const from = this.#position;
 		const origin = this.#origins[name];
-		const to = { x: origin.x + point.x, y: origin.y + point.y };
+		this.#position = {
+			x: origin.x + this.#layout.cardsLeft[name] + point.x,
+			y: origin.y + point.y
+		};
 		for (let step = 1; step <= steps; step++) {
 			const at = (start: number, end: number) => Math.round(start + ((end - start) * step) / steps);
-			await this.#screen.send(`move ${at(from.x, to.x)} ${at(from.y, to.y)}`);
-			// an answer of the page between two moves, or the browser may see a single one
-			await this.page.evaluate(() => window.events.length);
+			await this.#screen.move({
+				x: at(from.x, this.#position.x),
+				y: at(from.y, this.#position.y)
+			});
 		}
-		this.#position = to;
 	}
 
 	/** Moves the pointer to the middle of a card. */
@@ -219,16 +283,24 @@ export class TwoWindows {
 
 	/** Drags a card until the page knows of it. */
 	async lift(card: string): Promise<void> {
-		await this.pull(...getMiddle(card), `start ${card}`);
+		const [name, point] = getMiddle(card);
+		await this.activate(name);
+		await this.pull(name, point, `start ${card}`);
 	}
 
-	/** Drags what is at a point of a window until `event` happened. */
-	async pull(name: 'main' | 'second', point: Point, event: string): Promise<void> {
+	/** Clicks in an empty part of a window: macOS gives the mouse to the active window alone. */
+	async activate(name: WindowName): Promise<void> {
+		await this.moveTo(name, getEmptySpot(0));
+		this.#origins[name] = await activateWindow(this.page, this.#screen, name, this.#position);
+	}
+
+	/** Drags what is at a point of an active window until `event` happened. */
+	async pull(name: WindowName, point: Point, event: string): Promise<void> {
 		await this.#aim(name, point);
-		await this.#screen.send('press');
+		await this.#screen.pressAndHold();
 		const { x, y } = this.#position;
 		for (let distance = 0; !(await this.hasEvent(event)); distance = (distance + 2) % 30) {
-			await this.#screen.send(`move ${x + distance} ${y}`);
+			await this.#screen.move({ x: x + distance, y });
 		}
 	}
 
@@ -236,26 +308,28 @@ export class TwoWindows {
 	 * Moves the pointer to a point of a window, and checks that the page sees it there: a browser can
 	 * hear late that its window was moved, and place the pointer wrongly until then.
 	 */
-	async #aim(name: 'main' | 'second', point: Point): Promise<void> {
+	async #aim(name: WindowName, point: Point): Promise<void> {
 		for (let isRight = false; !isRight;) {
 			await this.moveTo(name, point);
 			const known = this.#origins[name];
 			const seen = await findOrigin(this.page, this.#screen, name, this.#position);
-			isRight = isClose(seen.x, known.x) && isClose(seen.y, known.y);
-			this.#origins[name] = seen;
+			if (seen) {
+				isRight = isClose(seen.x, known.x) && isClose(seen.y, known.y);
+				this.#origins[name] = seen;
+			}
 		}
 	}
 
 	async hasEvent(event: string): Promise<boolean> {
-		return this.page.evaluate((expected) => window.events.includes(expected), event);
+		return this.evaluate((expected) => window.events.includes(expected), event);
 	}
 
-	async release(): Promise<void> {
-		await this.#screen.send('release');
+	release(): void {
+		this.#screen.release();
 	}
 
-	async pressEscape(): Promise<void> {
-		await this.#screen.send('escape');
+	pressEscape(): void {
+		this.#screen.pressEscape();
 	}
 }
 
@@ -264,27 +338,89 @@ function isClose(first: number, second: number): boolean {
 	return Math.abs(first - second) <= 1;
 }
 
-function getMiddle(card: string): ['main' | 'second', Point] {
+/** The middle of a card, from where the cards start in its window. */
+function getMiddle(card: string): [WindowName, Point] {
 	const top = card.startsWith('f') ? iframeTop : 0;
 	return [
 		card.startsWith('s') ? 'second' : 'main',
-		{ x: 200, y: top + (card.endsWith('1') ? 90 : 240) }
+		{ x: 150, y: top + (card.endsWith('1') ? 45 : 125) }
 	];
+}
+
+/** A point beside the cards and the iframe. */
+function getEmptySpot(cardsLeft: number): Point {
+	return { x: cardsLeft + 400, y: 150 };
+}
+
+/**
+ * Clicks at a point of a window until its page hears of the pointer, and gives where the page is on
+ * the screen. The page heard of the click once it hears of a later move.
+ */
+async function activateWindow(
+	page: Page,
+	screen: Screen,
+	name: WindowName,
+	point: Point
+): Promise<Point> {
+	let origin: Point | undefined;
+	while (!origin) {
+		await screen.move(point);
+		screen.press();
+		await screen.move(point);
+		screen.release();
+		origin = await findOrigin(page, screen, name, point);
+	}
+	return origin;
+}
+
+/** Opens a page in a window of its own, from another page which knows it as `second`. */
+async function openWindow(opener: Page, url: string, place: Rectangle): Promise<Page> {
+	const opened = opener.waitForEvent('popup');
+	await opener.evaluate(
+		({ url, place }) => {
+			const { x, y, width, height } = place;
+			const view = window.open(url, '', `popup,left=${x},top=${y},width=${width},height=${height}`);
+			if (!view) {
+				throw new Error('the browser refused to open a window');
+			}
+			window.second = view;
+		},
+		{ url, place }
+	);
+	const page = await opened;
+	await page.waitForLoadState();
+
+	// Playwright's WebKit gives every window the same place and size on macOS
+	const isWebKit = opener.context().browser()?.browserType().name() === 'webkit';
+	if (isWebKit && process.platform === 'darwin') {
+		while (await page.evaluate(({ x, width }) => screenX !== x || outerWidth !== width, place)) {
+			await placeFrontWindow('Playwright', { ...place, height: place.height + 60 });
+		}
+	}
+	return page;
+}
+
+/** Where a window's page is on the screen, as far as the browser tells: to a few pixels. */
+async function guessOrigin(page: Page): Promise<Point> {
+	return page.evaluate(() => ({
+		x: screenX + (outerWidth - innerWidth) / 2,
+		y: screenY + outerHeight - innerHeight
+	}));
 }
 
 /**
  * Where a window's page is on the screen, to a pixel: the pointer's position there, less the one the
- * page sees. A browser's own `screenX` and `screenY` can't tell, as WebKit's stay at 0.
+ * page sees. `undefined` when the page doesn't hear of the pointer.
  *
- * The page can still hear of a place the pointer was in before, so the pointer goes back and forth
- * until the page sees it make the very move it just made.
+ * The page can still hear of a place the pointer was in before, so it must see the pointer make the
+ * very move it just made, back or forth.
  */
 async function findOrigin(
 	page: Page,
 	screen: Screen,
-	name: 'main' | 'second',
+	name: WindowName,
 	{ x, y }: Point
-): Promise<Point> {
+): Promise<Point | undefined> {
 	const inMain = name === 'main';
 	await page.evaluate((inMain) => {
 		delete (inMain ? window : window.second).pointer;
@@ -292,10 +428,12 @@ async function findOrigin(
 	const start = { x, y };
 	const end = { x: x + 8, y: y + 6 };
 
-	for (let isBack = false; ; isBack = !isBack) {
-		const [from, to] = isBack ? [end, start] : [start, end];
-		await screen.send(`move ${from.x} ${from.y}`);
-		await screen.send(`move ${to.x} ${to.y}`);
+	for (const [from, to] of [
+		[start, end],
+		[end, start]
+	] as const) {
+		await screen.move(from);
+		await screen.move(to);
 
 		// a browser can tell the page of both moves as one: they are then made again, the other way
 		for (let look = 0; look < 20; look++) {
@@ -313,33 +451,38 @@ async function findOrigin(
 			}
 		}
 	}
+	return undefined;
 }
 
-export const test = base.extend<{ windows: TwoWindows }, { hiddenScreen: Screen }>({
-	hiddenScreen: [
+export const test = base.extend<{ windows: TwoWindows }, { screenOfWorker: Screen }>({
+	screenOfWorker: [
 		// oxlint-disable-next-line no-empty-pattern -- Playwright reads the fixtures a function uses from it
 		async ({}, use) => {
-			const screen = await openScreen();
+			const screen = await Screen.open();
 			await use(screen);
-			await screen.close();
 		},
 		{ scope: 'worker' }
 	],
 	launchOptions: [
-		async ({ hiddenScreen, browserName }, use) => {
+		// the browser opens on the worker's screen
+		async ({ screenOfWorker: _screen, browserName }, use) => {
 			await use({
 				headless: false,
-				env: hiddenScreen.env,
-				args: browserName === 'chromium' ? ['--ozone-platform=x11'] : []
+				args:
+					browserName === 'chromium' && process.platform === 'linux' ? ['--ozone-platform=x11'] : []
 			});
 		},
 		{ scope: 'worker' }
 	],
 	// the window keeps the size its browser gives it, which its page's content follows
 	viewport: null,
-	windows: async ({ context, page, hiddenScreen }, use) => {
+	windows: async ({ context, page, screenOfWorker }, use) => {
 		await servePages(context);
-		await use(await TwoWindows.open(page, hiddenScreen));
+		await use(await TwoWindows.open(page, screenOfWorker));
+		// a test that fails leaves the button pressed, for the next one too on a desktop's screen
+		if (screenOfWorker.isPressed) {
+			screenOfWorker.release();
+		}
 	}
 });
 

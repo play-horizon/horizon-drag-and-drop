@@ -49,10 +49,15 @@ pnpm test:browser  # Playwright browser tests, of the built package
 
 `pnpm format` fixes formatting. Files must use LF line endings.
 
-The browser tests do real drags between two windows, in Chromium, Firefox and WebKit. They move the
-system's pointer, on a hidden screen of their own, so they run on Linux only. They need Xvfb,
-Python 3, and the libraries `libX11` and `libXtst`; `pnpm exec playwright install --with-deps`
-installs the browsers and what they need.
+The browser tests do real drags between two windows, with the system's own pointer: Chromium and
+Firefox on Linux, macOS and Windows, and WebKit on Linux and macOS. `pnpm exec playwright install
+--with-deps` installs the browsers.
+
+- **On Linux**, they run on hidden screens of their own, and need Xvfb.
+- **On macOS and Windows**, they take the pointer of your desktop for a few minutes: leave the mouse
+  and the keyboard alone meanwhile. On macOS, first allow your terminal in Privacy & Security,
+  Accessibility, and accept when the system asks to let it control System Events, which places
+  WebKit's windows.
 
 ## Pull requests
 
