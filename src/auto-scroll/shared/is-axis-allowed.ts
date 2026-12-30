@@ -1,0 +1,11 @@
+/**
+ * Whether an axis may scroll.
+ *
+ * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
+ * @module
+ */
+import type { AllowedAxis, Axis } from '../types.ts';
+
+export function isAxisAllowed(axis: Axis, allowedAxis: AllowedAxis): boolean {
+	return allowedAxis === 'all' || axis === allowedAxis;
+}

@@ -1,26 +1,113 @@
 {
-  "name": "pragmatic-drag-and-drop",
-  "private": true,
-  "version": "1.0.0",
-  "description": "Pragmatic drag and drop is a low level toolchain that enables fast and successful usage of the browsers built in drag and drop capabilities, for everyone",
-  "author": "Atlassian Pty Ltd",
-  "license": "Apache-2.0",
-  "scripts": {
-    "postinstall": "patch-package",
-    "test": "jest --forceExit"
-  },
-  "workspaces": [
-    "packages/*"
-  ],
-  "dependencies": {
-    "tslib": "^2.8.1"
-  },
-  "devDependencies": {
-    "@types/jest": "^29.5.12",
-    "jest": "^29.7.0",
-    "jest-environment-jsdom": "^29.7.0",
-    "patch-package": "^8.0.0",
-    "postinstall-postinstall": "^2.1.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
-  }
+	"name": "horizon-drag-and-drop",
+	"version": "0.0.0",
+	"description": "Drag and drop on the browser's own drag events, for any framework: elements, files, text, hitboxes and auto-scroll.",
+	"keywords": [
+		"auto-scroll",
+		"dnd",
+		"drag-and-drop",
+		"framework-agnostic",
+		"list",
+		"reorder",
+		"tree"
+	],
+	"homepage": "https://github.com/play-horizon/horizon-drag-and-drop#readme",
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/play-horizon/horizon-drag-and-drop.git"
+	},
+	"files": [
+		"dist",
+		"NOTICE"
+	],
+	"type": "module",
+	"sideEffects": [
+		"./dist/external/adapter.js",
+		"./dist/text-selection/adapter.js",
+		"./dist/windows/count-events-for-safari.js"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./element": {
+			"types": "./dist/element/index.d.ts",
+			"default": "./dist/element/index.js"
+		},
+		"./external": {
+			"types": "./dist/external/index.d.ts",
+			"default": "./dist/external/index.js"
+		},
+		"./text-selection": {
+			"types": "./dist/text-selection/index.d.ts",
+			"default": "./dist/text-selection/index.js"
+		},
+		"./closest-edge": {
+			"types": "./dist/closest-edge/index.d.ts",
+			"default": "./dist/closest-edge/index.js"
+		},
+		"./list-item": {
+			"types": "./dist/list-item/index.d.ts",
+			"default": "./dist/list-item/index.js"
+		},
+		"./tree-item": {
+			"types": "./dist/tree-item/index.d.ts",
+			"default": "./dist/tree-item/index.js"
+		},
+		"./auto-scroll/element": {
+			"types": "./dist/auto-scroll/element.d.ts",
+			"default": "./dist/auto-scroll/element.js"
+		},
+		"./auto-scroll/external": {
+			"types": "./dist/auto-scroll/external.d.ts",
+			"default": "./dist/auto-scroll/external.js"
+		},
+		"./auto-scroll/text-selection": {
+			"types": "./dist/auto-scroll/text-selection.d.ts",
+			"default": "./dist/auto-scroll/text-selection.js"
+		},
+		"./auto-scroll/unsafe-overflow/element": {
+			"types": "./dist/auto-scroll/unsafe-overflow/element.d.ts",
+			"default": "./dist/auto-scroll/unsafe-overflow/element.js"
+		},
+		"./auto-scroll/unsafe-overflow/external": {
+			"types": "./dist/auto-scroll/unsafe-overflow/external.d.ts",
+			"default": "./dist/auto-scroll/unsafe-overflow/external.js"
+		},
+		"./auto-scroll/unsafe-overflow/text-selection": {
+			"types": "./dist/auto-scroll/unsafe-overflow/text-selection.d.ts",
+			"default": "./dist/auto-scroll/unsafe-overflow/text-selection.js"
+		}
+	},
+	"scripts": {
+		"build": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc --project tsconfig.build.json",
+		"prepack": "pnpm run build && publint",
+		"check": "tsc && tsc --project tests",
+		"lint": "oxlint . && oxfmt --check .",
+		"format": "oxfmt .",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"bind-event-listener": "^3.0.0"
+	},
+	"devDependencies": {
+		"@testing-library/dom": "^10.4.2",
+		"@types/node": "^26.6.12",
+		"jsdom": "^31.3.0",
+		"oxfmt": "^0.85.0",
+		"oxlint": "^1.100.0",
+		"publint": "^0.3.25",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	},
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": ">=26.0.0",
+			"onFail": "error"
+		}
+	},
+	"packageManager": "pnpm@12.31.0"
 }
