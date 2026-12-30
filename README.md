@@ -11,11 +11,11 @@
 
 Drag and drop on the browser's own drag events, for any framework or none: elements of the page,
 files and text from other applications, and dragged text selections. It also has the hitboxes to
-reorder lists and trees, and scrolls what is under the pointer during a drag.
+reorder lists and trees.
 
 **This is a modified copy of Atlassian's
 [Pragmatic drag and drop](https://github.com/atlassian/pragmatic-drag-and-drop).** It starts from
-version 4.0.2 of its core, 3.0.1 of its hitbox and 3.2.3 of its auto-scroll packages, at commit
+version 4.0.2 of its core and 3.0.1 of its hitbox package, at commit
 [`c96a4c8`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab).
 [What differs](#what-differs-from-pragmatic-drag-and-drop) is listed below. Atlassian doesn't
 maintain, sponsor or endorse this package: please report its problems
@@ -76,17 +76,15 @@ Drop targets can be nested: `location.current.dropTargets` lists them from the i
 
 ## Entry points
 
-| Import from                                           | What it holds                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `horizon-drag-and-drop`                               | `combine`, `once`, `reorder`, `preventUnhandled`, and the types every kind of drag shares                                                                                                                                                                                                                            |
-| `horizon-drag-and-drop/element`                       | Dragged elements: `draggable`, `dropTargetForElements`, `monitorForElements`; the drag's picture: `setCustomNativeDragPreview`, `pointerOutsideOfPreview`, `centerUnderPointer`, `preserveOffsetOnSource`, `disableNativeDragPreview`, `scrollJustEnoughIntoView`; `blockDraggingToIFrames`, `formatURLsForExternal` |
-| `horizon-drag-and-drop/external`                      | Files, text and links from outside the page: `dropTargetForExternal`, `monitorForExternal`, `containsFiles`, `getFiles`, `containsText`, `getText`, `containsHTML`, `getHTML`, `containsURLs`, `getURLs`, `some`                                                                                                     |
-| `horizon-drag-and-drop/text-selection`                | Dragged text selections: `dropTargetForTextSelection`, `monitorForTextSelection`                                                                                                                                                                                                                                     |
-| `horizon-drag-and-drop/closest-edge`                  | The edge of a drop target nearest the pointer: `attachClosestEdge`, `extractClosestEdge`, `reorderWithEdge`, `getReorderDestinationIndex`                                                                                                                                                                            |
-| `horizon-drag-and-drop/list-item`                     | What a drop on a list item does (reorder before or after, combine): `attachInstruction`, `extractInstruction`                                                                                                                                                                                                        |
-| `horizon-drag-and-drop/tree-item`                     | What a drop on a tree item does (reorder above or below, make a child, move out): `attachInstruction`, `extractInstruction`                                                                                                                                                                                          |
-| `horizon-drag-and-drop/auto-scroll/…`                 | `element`, `external` or `text-selection`: scrolls an element or the page when the pointer nears an edge, `autoScrollForElements` and `autoScrollWindowForElements` for instance                                                                                                                                     |
-| `horizon-drag-and-drop/auto-scroll/unsafe-overflow/…` | The same three: goes on scrolling when the pointer is past the edge, `unsafeOverflowAutoScrollForElements` for instance                                                                                                                                                                                              |
+| Import from                            | What it holds                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `horizon-drag-and-drop`                | `combine`, `once`, `reorder`, `preventUnhandled`, and the types every kind of drag shares                                                                                                                                                                                                                            |
+| `horizon-drag-and-drop/element`        | Dragged elements: `draggable`, `dropTargetForElements`, `monitorForElements`; the drag's picture: `setCustomNativeDragPreview`, `pointerOutsideOfPreview`, `centerUnderPointer`, `preserveOffsetOnSource`, `disableNativeDragPreview`, `scrollJustEnoughIntoView`; `blockDraggingToIFrames`, `formatURLsForExternal` |
+| `horizon-drag-and-drop/external`       | Files, text and links from outside the page: `dropTargetForExternal`, `monitorForExternal`, `containsFiles`, `getFiles`, `containsText`, `getText`, `containsHTML`, `getHTML`, `containsURLs`, `getURLs`, `some`                                                                                                     |
+| `horizon-drag-and-drop/text-selection` | Dragged text selections: `dropTargetForTextSelection`, `monitorForTextSelection`                                                                                                                                                                                                                                     |
+| `horizon-drag-and-drop/closest-edge`   | The edge of a drop target nearest the pointer: `attachClosestEdge`, `extractClosestEdge`, `reorderWithEdge`, `getReorderDestinationIndex`                                                                                                                                                                            |
+| `horizon-drag-and-drop/list-item`      | What a drop on a list item does (reorder before or after, combine): `attachInstruction`, `extractInstruction`                                                                                                                                                                                                        |
+| `horizon-drag-and-drop/tree-item`      | What a drop on a tree item does (reorder above or below, make a child, move out): `attachInstruction`, `extractInstruction`                                                                                                                                                                                          |
 
 The types of each function are its reference: they document every argument.
 
@@ -156,10 +154,10 @@ production.
 
 ## What differs from Pragmatic drag and drop
 
-Compared with core 4.0.2, hitbox 3.0.1 and auto-scroll 3.2.3:
+Compared with core 4.0.2 and hitbox 3.0.1:
 
-- **One package.** Core, hitbox and auto-scroll are one package, and the others aren't in it
-  (React components, live region, migration tools, documentation).
+- **One package.** Core and hitbox are one package, and the others aren't in it (auto-scroll, React
+  components, live region, migration tools, documentation).
 - **New import paths**, in the table below. Names and signatures are the same.
 - **ES modules only**, compiled to ES2022: there is no CommonJS build.
 - **One dependency**: `@babel/runtime` and `raf-schd` are gone.
@@ -175,7 +173,6 @@ Compared with core 4.0.2, hitbox 3.0.1 and auto-scroll 3.2.3:
 | `/adapter/*-text-selection`                                           | `/text-selection`          |
 | `-hitbox/closest-edge`, `-hitbox/util/*`                              | `/closest-edge`            |
 | `-hitbox/list-item`, `-hitbox/tree-item`                              | `/list-item`, `/tree-item` |
-| `-auto-scroll/*`                                                      | `/auto-scroll/*`           |
 
 ## Contributing
 

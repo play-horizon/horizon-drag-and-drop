@@ -20,16 +20,11 @@ export function installAnimationFrames(own: Window = window): void {
 	};
 }
 
-/** Drops the callbacks stored so far. */
-export function resetAnimationFrames(): void {
-	waiting.clear();
-}
-
-/** Runs the callbacks stored so far, `duration` milliseconds after the frame before. */
-export function nextAnimationFrame(duration: number = 1000 / 60): void {
+/** Runs the callbacks stored so far. */
+export function nextAnimationFrame(): void {
 	const callbacks = waiting;
 	waiting = new Map();
-	now += duration;
+	now += 1000 / 60;
 	for (const callback of callbacks.values()) {
 		callback(now);
 	}

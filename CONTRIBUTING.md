@@ -54,7 +54,7 @@ pnpm build      # builds the package into dist
   template: what changed, the breaking changes relative to the last release, and how it was tested.
 - Commit subjects are `TYPE: summary`, under 50 characters, with one of the types `FEAT`,
   `FIX`, `DOCS`, `STYLE`, `REFACTOR`, `PERF`, `TEST`, `BUILD`, `CI` or `CHORE`:
-  `FIX: end the drag when its window closes`, `DOCS: document auto-scroll`. Add a short body
+  `FIX: end the drag when its window closes`, `DOCS: document the drag's picture`. Add a short body
   only when the why isn't obvious.
 - Add or update tests with every change: unit tests in `tests/unit`, which run in jsdom with the
   drag events of `tests/unit/polyfills`, and the tests of the repository's scripts in
