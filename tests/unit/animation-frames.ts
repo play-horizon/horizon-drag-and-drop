@@ -1,38 +1,41 @@
 /**
  * Animation frames a test runs itself: `requestAnimationFrame` only stores its callbacks, and
- * `nextAnimationFrame()` calls them. A test that needs a clock too uses vitest's fake timers,
- * which take the place of both functions.
+ * `nextAnimationFrame()` calls them. Each window has its own, as in a browser. A test that needs a
+ * clock too uses vitest's fake timers, which take the place of both functions.
  * @module
  */
-let waiting = new Map<number, FrameRequestCallback>();
+const waiting = new Map<Window, Map<number, FrameRequestCallback>>();
 let lastId = 0;
 let now = 0;
 
 /** Puts the stored frames in the place of a window's own. */
-export function installAnimationFrames(own: Window = window): void {
-	own.requestAnimationFrame = (callback) => {
+export function installAnimationFrames(view: Window = window): void {
+	const callbacks = new Map<number, FrameRequestCallback>();
+	waiting.set(view, callbacks);
+	view.requestAnimationFrame = (callback) => {
 		lastId++;
-		waiting.set(lastId, callback);
+		callbacks.set(lastId, callback);
 		return lastId;
 	};
-	own.cancelAnimationFrame = (id) => {
-		waiting.delete(id);
+	view.cancelAnimationFrame = (id) => {
+		callbacks.delete(id);
 	};
 }
 
 /** Runs the callbacks stored so far. */
-export function nextAnimationFrame(): void {
-	const callbacks = waiting;
-	waiting = new Map();
+export function nextAnimationFrame(view: Window = window): void {
+	const callbacks = waiting.get(view);
+	const inThisFrame = Array.from(callbacks?.values() ?? []);
+	callbacks?.clear();
 	now += 1000 / 60;
-	for (const callback of callbacks.values()) {
+	for (const callback of inThisFrame) {
 		callback(now);
 	}
 }
 
 /** Runs frames until no callback is stored. */
-export function runAnimationFrames(): void {
-	while (waiting.size > 0) {
-		nextAnimationFrame();
+export function runAnimationFrames(view: Window = window): void {
+	while (waiting.get(view)?.size) {
+		nextAnimationFrame(view);
 	}
 }

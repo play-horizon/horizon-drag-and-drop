@@ -6,6 +6,7 @@
  */
 import { type ElementEventPayloadMap, monitorForElements } from '../adapter.ts';
 import type { Position } from '../../types.ts';
+import { getSourceWindow } from '../../drag/drag-windows.ts';
 import { isSafari } from '../../browser/is-safari.ts';
 import { maxZIndex } from '../../dom/max-z-index.ts';
 import { popoverResetUserAgentStyles } from '../../dom/popover-reset-styles.ts';
@@ -22,8 +23,8 @@ type RenderFn = ({
 	container
 }: {
 	/** The `HTMLElement` that you need to render your preview element into.
-  `container` will be appended to the `document.body` and will be removed
-  after your `CleanupFn` is called
+  `container` will be appended to the `document.body` of the window the
+  drag starts from, and will be removed after your `CleanupFn` is called
   */
 	container: HTMLElement;
 }) => CleanupFn | void;
@@ -58,7 +59,8 @@ export function setCustomNativeDragPreview({
 	render: RenderFn;
 	nativeSetDragImage: ElementEventPayloadMap['onGenerateDragPreview']['nativeSetDragImage'];
 }): void {
-	const container = document.createElement('div');
+	const { document: ownerDocument } = getSourceWindow();
+	const container = ownerDocument.createElement('div');
 
 	// Using popover="manual" to place the element in the browser's top layer.
 	// This ensures the drag preview container is visually on top of everything else,
@@ -104,7 +106,7 @@ export function setCustomNativeDragPreview({
 		pointerEvents: 'none'
 	});
 
-	document.body.append(container);
+	ownerDocument.body.append(container);
 
 	// `.showPopover()` must be called after the element is in the DOM.
 	if (supportsPopover()) {
@@ -167,7 +169,7 @@ export function setCustomNativeDragPreview({
 		// Removing the element from the DOM dismisses the popover
 		unbindMonitor();
 		unmount?.();
-		document.body.removeChild(container);
+		container.remove();
 	}
 
 	const unbindMonitor = monitorForElements({

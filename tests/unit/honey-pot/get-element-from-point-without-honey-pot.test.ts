@@ -64,7 +64,7 @@ it('should return the second top most item if the top item is the honey pot', ()
 	setElementFromPointWithPath(getBubbleOrderedPath([honeyPot, element]));
 
 	// actual test
-	expect(getElementFromPointWithoutHoneypot({ x: 2, y: 2 })).toBe(element);
+	expect(getElementFromPointWithoutHoneypot(window, { x: 2, y: 2 })).toBe(element);
 	// Enabling direct usage of `elementsFromPoint`
 	expect(document.elementsFromPoint(2, 2)).toEqual(path);
 	// Enabling direct usage of `elementFromPoint`

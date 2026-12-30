@@ -4,19 +4,11 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-/**
- * Does the `EventTarget` look like a `Node` based on "duck typing".
- *
- * Helpful when the `Node` might be outside of the current document
- * so we cannot to an `target instanceof Node` check.
- */
-function isNodeLike(target: EventTarget): target is Node {
-	return 'nodeName' in target;
-}
+import { isNode } from '../dom/node-types.ts';
 
 /**
- * Is an `EventTarget` a `Node` from another `window`?
+ * Is an `EventTarget` a `Node` from another window than `view`?
  */
-export function isFromAnotherWindow(eventTarget: EventTarget): boolean {
-	return isNodeLike(eventTarget) && eventTarget.ownerDocument !== document;
+export function isFromAnotherWindow(view: Window, eventTarget: EventTarget): boolean {
+	return isNode(eventTarget) && eventTarget.ownerDocument !== view.document;
 }

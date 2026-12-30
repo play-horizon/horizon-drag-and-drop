@@ -17,6 +17,8 @@ import type {
 import { maxZIndex } from '../dom/max-z-index.ts';
 import { popoverResetUserAgentStyles } from '../dom/popover-reset-styles.ts';
 import { supportsPopover } from '../browser/supports-popover.ts';
+import { getWindowOfLocation } from '../drag/drag-windows.ts';
+import { bindInEveryWindow } from '../windows/tracked-windows.ts';
 import { honeyPotDataAttribute } from './honey-pot-data-attribute.ts';
 
 const honeyPotSize: number = 2;
@@ -64,18 +66,19 @@ function preventGoingBackwardsOffScreen(point: Position): Position {
  * Prevent the honey pot from changing the window size.
  * This is super unlikely to occur, but just being safe.
  */
-function preventGoingForwardsOffScreen(point: Position): Position {
+function preventGoingForwardsOffScreen(view: Window, point: Position): Position {
 	return {
-		x: Math.min(point.x, window.innerWidth - honeyPotSize),
-		y: Math.min(point.y, window.innerHeight - honeyPotSize)
+		x: Math.min(point.x, view.innerWidth - honeyPotSize),
+		y: Math.min(point.y, view.innerHeight - honeyPotSize)
 	};
 }
 
 /**
  * Create a `2x2` `DOMRect` around the `client` position
  */
-function getHoneyPotRectFor({ client }: { client: Position }): DOMRect {
+function getHoneyPotRectFor({ view, client }: { view: Window; client: Position }): DOMRect {
 	const point = preventGoingForwardsOffScreen(
+		view,
 		preventGoingBackwardsOffScreen(pullBackByHalfHoneyPotSize(floorToClosestPixel(client)))
 	);
 
@@ -109,7 +112,10 @@ function isWithin({ client, clientRect }: { client: Position; clientRect: DOMRec
 	);
 }
 
-type FinishHoneyPotArgs = { current: Position };
+type FinishHoneyPotArgs = {
+	/** Where the drag ended, `null` in another window than the honey pot's. */
+	current: Position | null;
+};
 
 type FinishHoneyPotFn = (args: FinishHoneyPotArgs) => void;
 
@@ -145,9 +151,12 @@ type FinishHoneyPotFn = (args: FinishHoneyPotArgs) => void;
  * 1. Create an element where the browser thinks the depressed pointer is
  *    to absorb the incorrect pointer events
  * 2. Remove that element when it is no longer needed
+ *
+ * The honey pot stays in the window the drag started from, wherever the drag ends: that window is
+ * the one wrong about the pointer, until its next pointer event.
  */
-function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
-	const element = document.createElement('div');
+function mountHoneyPot({ view, initial }: { view: Window; initial: Position }): FinishHoneyPotFn {
+	const element = view.document.createElement('div');
 	element.setAttribute(honeyPotDataAttribute, 'true');
 
 	// Using popover="manual" to place the element in the browser's top layer.
@@ -160,7 +169,7 @@ function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
 	}
 
 	// can shift during the drag thanks to Firefox
-	let clientRect: DOMRect = getHoneyPotRectFor({ client: initial });
+	let clientRect: DOMRect = getHoneyPotRectFor({ view, client: initial });
 
 	Object.assign(element.style, {
 		position: 'fixed',
@@ -193,7 +202,7 @@ function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
 		...getRectStyles({ clientRect })
 	});
 
-	document.body.appendChild(element);
+	view.document.body.appendChild(element);
 
 	if (supportsPopover()) {
 		element.showPopover();
@@ -205,14 +214,14 @@ function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
 	 * The final `"pointermove"` will reveal where the "depressed" position
 	 * is for our honey pot fix.
 	 */
-	const unbindPointerMove = bind(window, {
+	const unbindPointerMove = bind(view, {
 		type: 'pointermove',
 		listener(event) {
 			const client: Position = {
 				x: event.clientX,
 				y: event.clientY
 			};
-			clientRect = getHoneyPotRectFor({ client });
+			clientRect = getHoneyPotRectFor({ view, client });
 			Object.assign(element.style, getRectStyles({ clientRect }));
 		},
 		// using capture so we are less likely to be impacted by event stopping
@@ -225,7 +234,7 @@ function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
 
 		// If the user is hover the honey pot, we remove it
 		// so that the user can continue to interact with the page normally.
-		if (isWithin({ client: current, clientRect })) {
+		if (current && isWithin({ client: current, clientRect })) {
 			element.remove();
 			return;
 		}
@@ -236,7 +245,7 @@ function mountHoneyPot({ initial }: { initial: Position }): FinishHoneyPotFn {
 		}
 
 		const unbindPostDragEvents = bindAll(
-			window,
+			view,
 			[
 				{ type: 'pointerdown', listener: cleanup },
 				{ type: 'pointermove', listener: cleanup },
@@ -274,25 +283,30 @@ export function makeHoneyPotFix(): {
 		payload: BaseEventPayload<AllDragTypes>;
 	}) => void;
 } {
-	let latestPointerMove: Position | null = null;
+	let latestPointerMove: { view: Window; client: Position } | null = null;
 	function bindEvents(): CleanupFn {
 		// For sanity, only collecting this value from when events are first bound.
 		// This prevents the case where a super old "pointermove" could be used
 		// from a prior interaction.
 		latestPointerMove = null;
 
-		return bind(window, {
-			type: 'pointermove',
-			listener(event) {
-				latestPointerMove = {
-					x: event.clientX,
-					y: event.clientY
-				};
-			},
-			// listening for pointer move in capture phase
-			// so we are less likely to be impacted by events being stopped.
-			options: { capture: true }
-		});
+		return bindInEveryWindow((view) =>
+			bind(view, {
+				type: 'pointermove',
+				listener(event) {
+					latestPointerMove = {
+						view,
+						client: {
+							x: event.clientX,
+							y: event.clientY
+						}
+					};
+				},
+				// listening for pointer move in capture phase
+				// so we are less likely to be impacted by events being stopped.
+				options: { capture: true }
+			})
+		);
 	}
 
 	function getOnPostDispatch() {
@@ -309,26 +323,33 @@ export function makeHoneyPotFix(): {
 			// impact the creation of the native drag preview.
 			if (eventName === 'onDragStart') {
 				const { input } = payload.location.initial;
+				const view = getWindowOfLocation(payload.location.initial);
 
 				// Sometimes there will be no latest "pointermove" (eg iOS).
 				// In which case, we use the start position of the drag.
-				const initial = latestPointerMove ?? {
-					x: input.clientX,
-					y: input.clientY
-				};
+				const initial =
+					latestPointerMove?.view === view
+						? latestPointerMove.client
+						: {
+								x: input.clientX,
+								y: input.clientY
+							};
 
 				// Don't need to defensively call `finish()` as `onDrop` from
 				// one interaction is guaranteed to be called before `onDragStart`
 				// of the next.
-				finish = mountHoneyPot({ initial });
+				finish = mountHoneyPot({ view, initial });
 			}
 			if (eventName === 'onDrop') {
-				const { input } = payload.location.current;
+				const { initial, current } = payload.location;
+				const isInSourceWindow = getWindowOfLocation(current) === getWindowOfLocation(initial);
 				finish?.({
-					current: {
-						x: input.clientX,
-						y: input.clientY
-					}
+					current: isInSourceWindow
+						? {
+								x: current.input.clientX,
+								y: current.input.clientY
+							}
+						: null
 				});
 				finish = null;
 				// this interaction is finished, we want to use

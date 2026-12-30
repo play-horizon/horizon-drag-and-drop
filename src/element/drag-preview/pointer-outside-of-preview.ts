@@ -6,6 +6,7 @@
  */
 import { isAndroid } from '../../browser/android.ts';
 import { isSafariOnIOS } from '../../browser/is-safari-on-ios.ts';
+import { getWindowOf } from '../../windows/tracked-windows.ts';
 import { centerUnderPointer } from './center-under-pointer.ts';
 import type { GetOffsetFn } from './get-offset.ts';
 
@@ -93,7 +94,7 @@ export function pointerOutsideOfPreview(point: { x: CSSValue; y: CSSValue }): Ge
 
 		// Unfortunate that we need to use `getComputedStyle`,
 		// but it's only a single call when the drag is starting.
-		const computed = window.getComputedStyle(container);
+		const computed = getWindowOf(container).getComputedStyle(container);
 		if (computed.direction === 'rtl') {
 			// The DOMRect will include the new border we added
 			const box = container.getBoundingClientRect();

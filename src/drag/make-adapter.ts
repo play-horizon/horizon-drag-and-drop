@@ -65,8 +65,17 @@ export function makeAdapter<DragType extends AllDragTypes>({
 		onPostDispatch?.(args);
 	}
 
-	function start({ event, dragType }: { event: DragEvent; dragType: DragType }) {
+	function start({
+		view,
+		event,
+		dragType
+	}: {
+		view: Window;
+		event: DragEvent;
+		dragType: DragType;
+	}) {
 		lifecycle.start({
+			view,
 			event,
 			dragType,
 			getDropTargetsOver: dropTargetAPI.getIsOver,

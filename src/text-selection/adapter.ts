@@ -20,6 +20,7 @@ import { combine } from '../combine.ts';
 import { HTMLMediaType } from '../media-types/html-media-type.ts';
 import { textMediaType } from '../media-types/text-media-type.ts';
 import { elementAdapterNativeDataKey } from '../element/native-data-key.ts';
+import { bindInEveryWindow } from '../windows/tracked-windows.ts';
 import { findTextNode } from './find-text-node.ts';
 import { makeHoneyPotFix } from '../honey-pot/make-honey-pot-fix.ts';
 
@@ -39,62 +40,65 @@ const adapter: {
 		// We are giving preference to the element adapter.
 		return combine(
 			honeyPotFix.bindEvents(),
-			bind(window, {
-				type: 'dragstart',
-				listener(event: DragEvent) {
-					// If the "dragstart" event is cancelled, then a drag won't start
-					// There will be no further drag operation events (eg no "dragend" event)
-					if (event.defaultPrevented) {
-						return;
-					}
-
-					// Something has gone wrong with our drag event
-					if (!event.dataTransfer) {
-						warnAboutMissingDataTransfer();
-						return;
-					}
-
-					// Drag is being handled by the element adapter
-					if (event.dataTransfer.types.includes(elementAdapterNativeDataKey)) {
-						return;
-					}
-
-					// Something else is handling this drag
-					if (!api.canStart(event)) {
-						return;
-					}
-
-					// no text being dragged
-					if (!event.dataTransfer.types.includes(textMediaType)) {
-						return;
-					}
-
-					const target: Text | null = findTextNode(event);
-
-					// could not find `Text` node that is being dragged from
-					if (!target) {
-						return;
-					}
-
-					const payload: TextSelectionDragPayload = {
-						// The `Text` node that is the `target` is the `Text` node
-						// that the user started the drag from.
-						// The full text being dragged can be looked up from the `dataTransfer`.
-						target,
-						plain: event.dataTransfer.getData(textMediaType),
-						HTML: event.dataTransfer.getData(HTMLMediaType)
-					};
-
-					api.start({
-						event,
-						dragType: {
-							type: 'text-selection',
-							startedFrom: 'internal',
-							payload
+			bindInEveryWindow((view) =>
+				bind(view, {
+					type: 'dragstart',
+					listener(event: DragEvent) {
+						// If the "dragstart" event is cancelled, then a drag won't start
+						// There will be no further drag operation events (eg no "dragend" event)
+						if (event.defaultPrevented) {
+							return;
 						}
-					});
-				}
-			})
+
+						// Something has gone wrong with our drag event
+						if (!event.dataTransfer) {
+							warnAboutMissingDataTransfer();
+							return;
+						}
+
+						// Drag is being handled by the element adapter
+						if (event.dataTransfer.types.includes(elementAdapterNativeDataKey)) {
+							return;
+						}
+
+						// Something else is handling this drag
+						if (!api.canStart(event)) {
+							return;
+						}
+
+						// no text being dragged
+						if (!event.dataTransfer.types.includes(textMediaType)) {
+							return;
+						}
+
+						const target: Text | null = findTextNode(event);
+
+						// could not find `Text` node that is being dragged from
+						if (!target) {
+							return;
+						}
+
+						const payload: TextSelectionDragPayload = {
+							// The `Text` node that is the `target` is the `Text` node
+							// that the user started the drag from.
+							// The full text being dragged can be looked up from the `dataTransfer`.
+							target,
+							plain: event.dataTransfer.getData(textMediaType),
+							HTML: event.dataTransfer.getData(HTMLMediaType)
+						};
+
+						api.start({
+							view,
+							event,
+							dragType: {
+								type: 'text-selection',
+								startedFrom: 'internal',
+								payload
+							}
+						});
+					}
+				})
+			)
 		);
 	},
 	onPostDispatch: honeyPotFix.getOnPostDispatch()

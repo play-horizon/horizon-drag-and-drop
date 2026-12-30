@@ -7,8 +7,9 @@
 import type { Position } from '../types.ts';
 import { isHoneyPotElement } from './is-honey-pot-element.ts';
 
-export function getElementFromPointWithoutHoneypot(client: Position): Element | null {
-	const [top, second] = document.elementsFromPoint(client.x, client.y);
+/** The element of `view` at a point relative to that window. */
+export function getElementFromPointWithoutHoneypot(view: Window, client: Position): Element | null {
+	const [top, second] = view.document.elementsFromPoint(client.x, client.y);
 
 	if (!top) {
 		return null;

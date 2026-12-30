@@ -6,6 +6,7 @@
  */
 import { monitorForElements } from './adapter.ts';
 import type { CleanupFn } from '../types.ts';
+import { getWindows } from '../windows/tracked-windows.ts';
 import { combine } from '../combine.ts';
 
 /**
@@ -41,9 +42,11 @@ function tryStart(): void {
 
 	// At this stage, we are also not watching for new iframe elements being added to the page
 	// (we _could_ do that as a future change)
-	const iframeCleanups = Array.from(document.querySelectorAll('iframe')).map((iframe) =>
-		setStyle(iframe, { property: 'pointer-events', rule: 'none', priority: 'important' })
-	);
+	const iframeCleanups = getWindows()
+		.flatMap((view) => Array.from(view.document.querySelectorAll('iframe')))
+		.map((iframe) =>
+			setStyle(iframe, { property: 'pointer-events', rule: 'none', priority: 'important' })
+		);
 
 	// Not returning the cleanup function.
 	// This code will clean itself up when the interaction ends in `onDrop()`.

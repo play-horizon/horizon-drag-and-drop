@@ -8,6 +8,7 @@ import { bindAll } from 'bind-event-listener';
 
 import type { CleanupFn } from './types.ts';
 import { getBindingsForBrokenDrags } from './drag/detect-broken-drag.ts';
+import { bindInEveryWindow } from './windows/tracked-windows.ts';
 
 function acceptDrop(event: DragEvent) {
 	// if the event is already prevented the event we don't need to do anything
@@ -33,39 +34,41 @@ let unbindEvents: CleanupFn | null = null;
  */
 function start(): void {
 	cleanup();
-	unbindEvents = bindAll(
-		window,
-		[
-			{
-				type: 'dragover',
-				listener: acceptDrop
-			},
-			{
-				type: 'dragenter',
-				listener: acceptDrop
-			},
-			{
-				type: 'drop',
-				listener(event) {
-					// our lifecycle manager already prevents events, but just being super safe
-					event.preventDefault();
+	unbindEvents = bindInEveryWindow((view) =>
+		bindAll(
+			view,
+			[
+				{
+					type: 'dragover',
+					listener: acceptDrop
+				},
+				{
+					type: 'dragenter',
+					listener: acceptDrop
+				},
+				{
+					type: 'drop',
+					listener(event) {
+						// our lifecycle manager already prevents events, but just being super safe
+						event.preventDefault();
 
-					// not setting dropEffect, as `drop.dropEffect` has already been published to the user
-					// (lifecycle-manager binds events in the capture phase)
+						// not setting dropEffect, as `drop.dropEffect` has already been published to the user
+						// (lifecycle-manager binds events in the capture phase)
 
-					// we don't need to wait for "dragend", and "dragend" might not even happen,
-					// such as when the draggable has been removed during a drag.
-					cleanup();
-				}
-			},
-			{
-				type: 'dragend',
-				listener: cleanup
-			},
-			...getBindingsForBrokenDrags({ onDragEnd: cleanup })
-		],
-		// being clear that these are added in the bubble phase
-		{ capture: false }
+						// we don't need to wait for "dragend", and "dragend" might not even happen,
+						// such as when the draggable has been removed during a drag.
+						cleanup();
+					}
+				},
+				{
+					type: 'dragend',
+					listener: cleanup
+				},
+				...getBindingsForBrokenDrags({ onDragEnd: cleanup })
+			],
+			// being clear that these are added in the bubble phase
+			{ capture: false }
+		)
 	);
 }
 
