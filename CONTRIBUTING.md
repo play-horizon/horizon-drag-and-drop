@@ -40,13 +40,19 @@ Run these before opening a pull request; CI runs the same commands on every push
 request.
 
 ```sh
-pnpm lint       # oxlint + oxfmt --check
-pnpm check      # type checking, of the library and of its tests
-pnpm test       # Vitest unit tests
-pnpm build      # builds the package into dist
+pnpm lint          # oxlint + oxfmt --check
+pnpm check         # type checking, of the library and of its tests
+pnpm test          # Vitest unit tests
+pnpm build         # builds the package into dist
+pnpm test:browser  # Playwright browser tests, of the built package
 ```
 
 `pnpm format` fixes formatting. Files must use LF line endings.
+
+The browser tests do real drags between two windows, in Chromium, Firefox and WebKit. They move the
+system's pointer, on a hidden screen of their own, so they run on Linux only. They need Xvfb,
+Python 3, and the libraries `libX11` and `libXtst`; `pnpm exec playwright install --with-deps`
+installs the browsers and what they need.
 
 ## Pull requests
 
@@ -57,8 +63,8 @@ pnpm build      # builds the package into dist
   `FIX: end the drag when its window closes`, `DOCS: document the drag's picture`. Add a short body
   only when the why isn't obvious.
 - Add or update tests with every change: unit tests in `tests/unit`, which run in jsdom with the
-  drag events of `tests/unit/polyfills`, and the tests of the repository's scripts in
-  `scripts/**/*.test.ts`.
+  drag events of `tests/unit/polyfills`, browser tests in `tests/browser` for what depends on a real
+  drag, and the tests of the repository's scripts in `scripts/**/*.test.ts`.
 - A file taken from Pragmatic drag and drop keeps the line of its header that says so.
 - Every pull request is reviewed by at least one maintainer before it is
   merged. An automated AI review may also comment; maintainers decide which of
