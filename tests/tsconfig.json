@@ -1,0 +1,8 @@
+{
+	"extends": "../tsconfig.json",
+	"include": ["."],
+	"compilerOptions": {
+		// A test reads the elements and the calls it has just made by their index.
+		"noUncheckedIndexedAccess": false
+	}
+}
