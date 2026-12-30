@@ -47,10 +47,43 @@ jobs:
       - name: Build
         run: pnpm run build
 
-      # Real drags between two windows, of the package just built, in the three engines: each on a
-      # hidden screen (Xvfb), with the system's pointer.
+  # Real drags between two windows, of the built package, with each system's own pointer: a drag
+  # between windows is the system's, and differs from one to another. The job has no secret and
+  # shares no cache with another job, as it runs a native program (robotjs).
+  browser:
+    name: Browser tests (${{ matrix.system }})
+    runs-on: ${{ matrix.system }}-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: ubuntu
+            browsers: chromium firefox webkit
+          - system: macos
+            browsers: chromium firefox webkit
+          - system: windows
+            browsers: chromium firefox
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
       - name: Install the browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        run: pnpm exec playwright install --with-deps ${{ matrix.browsers }}
 
       - name: Browser tests
         run: pnpm exec playwright test
