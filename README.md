@@ -1,105 +1,187 @@
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/alexreardon/files/assets/2182637/4405f071-4d88-4ad7-bcc0-a050420f3f3e" height="372px" width="372px" aria-label="Pragmatic drag and drop logo">
-  <img src="https://github.com/alexreardon/files/assets/2182637/9e57e0bb-aa9b-4552-affa-59aecf70bfc0" height="372px" width="372px" aria-label="Pragmatic drag and drop logo">
-</picture>
-
-_Fast drag and drop for any experience on any tech stack_
-
-[📖 **Documentation**](https://atlassian.design/components/pragmatic-drag-and-drop) | [🤹 **Examples**](https://atlassian.design/components/pragmatic-drag-and-drop/examples) | [🎥  **How it works**](https://www.youtube.com/watch?v=5SQkOyzZLHM)
-
-![Show case of some examples](https://github.com/alexreardon/files/assets/2182637/2b533f88-bf3f-402f-93f2-74a466918ac4)
-
-</div>
-
-<br/>
-
-## About
-
-Pragmatic drag and drop is a low level drag and drop toolchain that enables safe and successful usage of the browsers built in drag and drop functionality. Pragmatic drag and drop can be used with any view layer ([`react`](https://react.dev/), [`svelte`](https://svelte.dev/), [`vue`](https://vuejs.org/), [`angular`](https://angular.io/) and so on). Pragmatic drag and drop is powering some of the biggest products on the web, including [Trello](https://trello.com), [Jira](https://www.atlassian.com/software/jira) and [Confluence](https://www.atlassian.com/software/confluence).
-
-<details>
-    <summary>Capabilities</summary>
-
-Pragmatic drag and drop consists of a few high level pieces:
-
-1. **Low level drag and drop behavior**
-
-Pragmatic drag and drop contains a core package, and a number of optional packages, that provide you the pieces to create _any_ drag and drop experience.
-
-These pieces are unopinionated about visual language or accessibility, and have no dependency on the Atlassian Design System.
-
-- _Tiny_: ~`4.7kB` core
-- _Incremental_: Only use the pieces that you need
-- _Headless_: Full rendering and style control
-- _Framework agnostic_: Works with any frontend framework
-- _Deferred compatible_: Delay the loading the core packages and optional packages in order to further improve page load speeds
-- _Flexible_: create any experience you want, make any changes you want during a drag operation.
-- _Works everywhere_: Full feature support in Firefox, Safari, and Chrome, iOS and Android
-- _Virtualization support_: create any virtual experience you want!
-
-2. **Optional visual outputs**
-
-We have created optional visual outputs (eg our drop indicator) to make it super fast for us to build consistent Atlassian user experiences. Non Atlassian consumers are welcome to use these outputs, create their own that copy the visual styling, or go a totally different direction.
-
-3. **Optional assistive technology controls**
-
-Not all users can achieve pointer based drag and drop experiences. In order to achieve fantastic experiences for assistive technology users, we provide a toolchain to allow you to quickly wire up performant assistive technology friendly flows for any experience.
-
-The optional assistive controls we provide are based on the Atlassian Design System. If you do not want to use the Atlassian Design System, you can use our guidelines and substitute our components with your own components, or you can go about accessibility in a different way if you choose.
-
-</details>
-
-## What is this repository?
-
-This repository is currently one way mirror from our internal monorepo that contains all the code for Pragmatic drag and drop.
+# horizon-drag-and-drop
 
 <div align="center">
-
-<img src="https://github.com/alexreardon/files/assets/2182637/b45c2dfe-2c54-459e-a3e6-68b2342fe97b" alt="Diagram of how the mirror works" width="600px">
-
+	<a href="https://www.npmjs.com/package/horizon-drag-and-drop">
+		<img src="https://img.shields.io/npm/v/horizon-drag-and-drop.svg" alt="npm version" />
+	</a>
+	<a href="https://www.npmjs.com/package/horizon-drag-and-drop">
+		<img src="https://img.shields.io/npm/l/horizon-drag-and-drop.svg" alt="npm license" />
+	</a>
 </div>
 
- The intention of this repository is to make public our code, but not to accept code contributions (at this stage). In the future we could explore setting up a two way mirror so that contributions to this repo can also make their way back to our monorepo. You are still welcome to raise issues or suggestions on this repository!
+Drag and drop on the browser's own drag events, for any framework or none: elements of the page,
+files and text from other applications, and dragged text selections. It also has the hitboxes to
+reorder lists and trees, and scrolls what is under the pointer during a drag.
 
-All documentation and `npm` packages are public and available for use by everyone.
+**This is a modified copy of Atlassian's
+[Pragmatic drag and drop](https://github.com/atlassian/pragmatic-drag-and-drop).** It starts from
+version 4.0.2 of its core, 3.0.1 of its hitbox and 3.2.3 of its auto-scroll packages, at commit
+[`c96a4c8`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab).
+[What differs](#what-differs-from-pragmatic-drag-and-drop) is listed below. Atlassian doesn't
+maintain, sponsor or endorse this package: please report its problems
+[here](https://github.com/play-horizon/horizon-drag-and-drop/issues).
 
-## Can I use this with my own Design System?
+---
 
-Yep! Pragmatic drag and drop as a [small core package](https://atlassian.design/components/pragmatic-drag-and-drop/core-package), and then a range of [optional packages](https://atlassian.design/components/pragmatic-drag-and-drop/optional-packages). Some of the optional packages have dependencies on styling solutions (eg `emotion`), view libraries (eg `react`) or on some additional Atlassian outputs (eg `@atlaskit/tokens`). We have separated out optional packages that have other dependencies so they can be easily swapped with your own pieces that use your own tech stack and visual outputs.
+## Installation
 
-## Can I use my own design language?
-
-Yep! We have created some design guidelines which embody how we want to achieve drag and drop in our products, and some of those decisions are embodied in some optional packages. However, you are free to use whatever design language you like, including ours!
-
-## What is `@atlaskit`?
-
-The Pragmatic drag and drop packages are published under the `@atlaskit` namespace on `npm`
-
-```ts
-import { draggable } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+```sh
+npm install horizon-drag-and-drop
 ```
 
-`@atlaskit` is the `npm` namespace that we publish all of our public packages on from inside our internal monorepo. We _could_ look at creating a separate namespace in the future just for Pragmatic drag and drop. If we do that, we'll release some tooling to help folks automatically switch over.
+The package holds ES modules only, compiled to ES2022, with their types. Its one dependency is
+[`bind-event-listener`](https://github.com/alexreardon/bind-event-listener).
 
-## `npm` release and repo sync timing
+## Quick start
 
-This mirror repository is currently being synced with our internal repository once a day. We publish packages to `npm` immediately as we merge new versions into the internal repository. This means that code can be released onto `npm` up to 24 hours _before_ it is available in this mirror repository.
+Make an element draggable, and another one a drop target. Each call returns a function that undoes
+it, and `combine` makes one of several:
 
-## Credits
+```js
+import { combine } from 'horizon-drag-and-drop';
+import {
+	draggable,
+	dropTargetForElements,
+	monitorForElements
+} from 'horizon-drag-and-drop/element';
 
-Made with love by:
+const cleanup = combine(
+	draggable({
+		element: card,
+		getInitialData: () => ({ type: 'card', id: 'card-1' })
+	}),
+	dropTargetForElements({
+		element: column,
+		canDrop: ({ source }) => source.data.type === 'card',
+		getData: () => ({ columnId: 'done' }),
+		onDragEnter: () => column.classList.add('over'),
+		onDragLeave: () => column.classList.remove('over'),
+		onDrop: () => column.classList.remove('over')
+	}),
+	monitorForElements({
+		onDrop({ source, location }) {
+			const target = location.current.dropTargets[0];
+			if (target) {
+				moveCard(source.data.id, target.data.columnId);
+			}
+		}
+	})
+);
 
-- [Alex Reardon](https://twitter.com/alexandereardon)
-- [Declan Warn](https://twitter.com/DeclanWarn)
-- [Lewis Healey](https://twitter.com/lewishealey)
-- [Eleni Misthos](https://www.linkedin.com/in/elenimisthos/)
-- [Jesse Bauer](https://soundcloud.com/jessebauer)
-- [Mitch Gavan](https://twitter.com/MitchG23)
-- [Michael Abrahamian](https://twitter.com/michaelguitars7)
-- [Tim Keir](https://twitter.com/ReDrUmNZ)
-- [Greta Ritchard](https://www.linkedin.com/in/gretarit/)
-- [Many other folks at Atlassian](https://www.atlassian.com/)
-- Logo created by [Michelle Holik](https://twitter.com/michelleholik) and [Vojta Holik](https://twitter.com/vojta_holik)
+// when the elements go away
+cleanup();
+```
 
-Pragmatic drag and drop stands on the shoulders of giants, including the folks who created the [drag and drop specifications](https://html.spec.whatwg.org/multipage/dnd.html), implemented drag and drop in browsers, and the many drag and drop libraries that came before this.
+Drop targets can be nested: `location.current.dropTargets` lists them from the innermost out.
+
+## Entry points
+
+| Import from                                           | What it holds                                                                                                                                                                                                                                                                                                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `horizon-drag-and-drop`                               | `combine`, `once`, `reorder`, `preventUnhandled`, and the types every kind of drag shares                                                                                                                                                                                                                            |
+| `horizon-drag-and-drop/element`                       | Dragged elements: `draggable`, `dropTargetForElements`, `monitorForElements`; the drag's picture: `setCustomNativeDragPreview`, `pointerOutsideOfPreview`, `centerUnderPointer`, `preserveOffsetOnSource`, `disableNativeDragPreview`, `scrollJustEnoughIntoView`; `blockDraggingToIFrames`, `formatURLsForExternal` |
+| `horizon-drag-and-drop/external`                      | Files, text and links from outside the page: `dropTargetForExternal`, `monitorForExternal`, `containsFiles`, `getFiles`, `containsText`, `getText`, `containsHTML`, `getHTML`, `containsURLs`, `getURLs`, `some`                                                                                                     |
+| `horizon-drag-and-drop/text-selection`                | Dragged text selections: `dropTargetForTextSelection`, `monitorForTextSelection`                                                                                                                                                                                                                                     |
+| `horizon-drag-and-drop/closest-edge`                  | The edge of a drop target nearest the pointer: `attachClosestEdge`, `extractClosestEdge`, `reorderWithEdge`, `getReorderDestinationIndex`                                                                                                                                                                            |
+| `horizon-drag-and-drop/list-item`                     | What a drop on a list item does (reorder before or after, combine): `attachInstruction`, `extractInstruction`                                                                                                                                                                                                        |
+| `horizon-drag-and-drop/tree-item`                     | What a drop on a tree item does (reorder above or below, make a child, move out): `attachInstruction`, `extractInstruction`                                                                                                                                                                                          |
+| `horizon-drag-and-drop/auto-scroll/…`                 | `element`, `external` or `text-selection`: scrolls an element or the page when the pointer nears an edge, `autoScrollForElements` and `autoScrollWindowForElements` for instance                                                                                                                                     |
+| `horizon-drag-and-drop/auto-scroll/unsafe-overflow/…` | The same three: goes on scrolling when the pointer is past the edge, `unsafeOverflowAutoScrollForElements` for instance                                                                                                                                                                                              |
+
+The types of each function are its reference: they document every argument.
+
+## Reordering a list
+
+```js
+import {
+	attachClosestEdge,
+	extractClosestEdge,
+	reorderWithEdge
+} from 'horizon-drag-and-drop/closest-edge';
+import { dropTargetForElements } from 'horizon-drag-and-drop/element';
+
+dropTargetForElements({
+	element: item,
+	getData: ({ input, element }) =>
+		attachClosestEdge({ index }, { input, element, allowedEdges: ['top', 'bottom'] }),
+	onDrop({ self, source }) {
+		items = reorderWithEdge({
+			list: items,
+			startIndex: source.data.index,
+			indexOfTarget: self.data.index,
+			closestEdgeOfTarget: extractClosestEdge(self.data),
+			axis: 'vertical'
+		});
+	}
+});
+```
+
+## The drag's picture
+
+By default the browser draws the dragged element. To draw something else:
+
+```js
+import {
+	draggable,
+	pointerOutsideOfPreview,
+	setCustomNativeDragPreview
+} from 'horizon-drag-and-drop/element';
+
+draggable({
+	element: card,
+	onGenerateDragPreview({ nativeSetDragImage }) {
+		setCustomNativeDragPreview({
+			nativeSetDragImage,
+			getOffset: pointerOutsideOfPreview({ x: '16px', y: '8px' }),
+			render({ container }) {
+				container.textContent = '3 cards';
+			}
+		});
+	}
+});
+```
+
+`render` can return a function that cleans up, called once the browser has its picture.
+
+## Testing
+
+The library ignores a drag event that has no `dataTransfer`, and says so in the console outside
+production.
+
+- **In a unit test**, jsdom has no `DragEvent`: give it one, such as the polyfill of
+  [`@atlaskit/pragmatic-drag-and-drop-unit-testing`](https://www.npmjs.com/package/@atlaskit/pragmatic-drag-and-drop-unit-testing).
+  `onDragStart` and `onDrag` run in an animation frame: wait for one after the event.
+- **In a browser test**, move the pointer rather than dispatch made-up events: Playwright's
+  `page.mouse` starts real drags.
+
+## What differs from Pragmatic drag and drop
+
+Compared with core 4.0.2, hitbox 3.0.1 and auto-scroll 3.2.3:
+
+- **One package.** Core, hitbox and auto-scroll are one package, and the others aren't in it
+  (React components, live region, migration tools, documentation).
+- **New import paths**, in the table below. Names and signatures are the same.
+- **ES modules only**, compiled to ES2022: there is no CommonJS build.
+- **One dependency**: `@babel/runtime` and `raf-schd` are gone.
+- `reorder` returns an empty list for an empty list, not a list that holds `undefined`.
+- The attributes and the media type the library writes are named after this package. A page can use
+  both libraries, but neither sees the other's elements.
+
+| `@atlaskit/pragmatic-drag-and-drop…`                                  | `horizon-drag-and-drop…`   |
+| --------------------------------------------------------------------- | -------------------------- |
+| `/combine`, `/reorder`, `/prevent-unhandled`, `/utils/once`, `/types` | (the package itself)       |
+| `/element/*`, `/utils/*` for the drag's picture, iframes and URLs     | `/element`                 |
+| `/external/*`, `/utils/contains-*`, `/utils/get-*`, `/utils/some`     | `/external`                |
+| `/adapter/*-text-selection`                                           | `/text-selection`          |
+| `-hitbox/closest-edge`, `-hitbox/util/*`                              | `/closest-edge`            |
+| `-hitbox/list-item`, `-hitbox/tree-item`                              | `/list-item`, `/tree-item` |
+| `-auto-scroll/*`                                                      | `/auto-scroll/*`           |
+
+## Contributing
+
+[CONTRIBUTING.md](./CONTRIBUTING.md) says how to run the checks and open a pull request, and
+[SECURITY.md](./SECURITY.md) how to report a vulnerability.
+
+## License
+
+[Apache License 2.0](./LICENSE). [NOTICE](./NOTICE) holds the copyright notices of the original.

@@ -1,0 +1,21 @@
+horizon-drag-and-drop
+Copyright 2026 Horizon
+
+This package is a modified copy of parts of Pragmatic drag and drop
+(https://github.com/atlassian/pragmatic-drag-and-drop), licensed under the Apache License,
+Version 2.0:
+
+    Copyright 2022 Atlassian Pty Ltd
+    Copyright 2023 Atlassian Pty Ltd
+    Copyright 2024 Atlassian Pty Ltd
+
+It starts from commit c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab (30 December 2026), which holds:
+
+    @atlaskit/pragmatic-drag-and-drop 4.0.2
+    @atlaskit/pragmatic-drag-and-drop-hitbox 3.0.1
+    @atlaskit/pragmatic-drag-and-drop-auto-scroll 3.2.3
+
+Each file taken from it says so in its header, and has been changed. "What differs from Pragmatic
+drag and drop" in README.md lists the changes.
+
+Atlassian doesn't maintain, sponsor or endorse this package.
