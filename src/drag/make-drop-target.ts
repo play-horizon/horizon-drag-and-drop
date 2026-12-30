@@ -17,6 +17,8 @@ import type {
 } from '../types.ts';
 import { combine } from '../combine.ts';
 import { once } from '../once.ts';
+import { isElement, isIFrame, isNode } from '../dom/node-types.ts';
+import { trackWindowOf } from '../windows/tracked-windows.ts';
 import { addAttribute } from '../dom/add-attribute.ts';
 
 function copyReverse<Value>(array: Value[]): Value[] {
@@ -51,7 +53,7 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 				});
 			}
 
-			if (args.element instanceof HTMLIFrameElement) {
+			if (isIFrame(args.element)) {
 				console.warn(
 					`
             We recommend not registering <iframe> elements as drop targets
@@ -63,6 +65,8 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 				);
 			}
 		}
+
+		trackWindowOf(args.element);
 
 		const cleanup = combine(
 			addAttribute(args.element, {
@@ -92,11 +96,11 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 			return result;
 		}
 
-		if (!(target instanceof Element)) {
+		if (!isElement(target)) {
 			// For "text-selection" drags, the original `target`
 			// is not an `Element`, so we need to start looking from
 			// the parent element
-			if (target instanceof Node) {
+			if (isNode(target)) {
 				return getActualDropTargets({
 					source,
 					target: target.parentElement,

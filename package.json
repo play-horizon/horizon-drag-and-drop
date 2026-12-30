@@ -1,9 +1,8 @@
 {
 	"name": "horizon-drag-and-drop",
 	"version": "0.0.0",
-	"description": "Drag and drop on the browser's own drag events, for any framework: elements, files, text, hitboxes and auto-scroll.",
+	"description": "Drag and drop on the browser's own drag events, for any framework: elements, files, text and hitboxes.",
 	"keywords": [
-		"auto-scroll",
 		"dnd",
 		"drag-and-drop",
 		"framework-agnostic",
@@ -55,30 +54,6 @@
 		"./tree-item": {
 			"types": "./dist/tree-item/index.d.ts",
 			"default": "./dist/tree-item/index.js"
-		},
-		"./auto-scroll/element": {
-			"types": "./dist/auto-scroll/element.d.ts",
-			"default": "./dist/auto-scroll/element.js"
-		},
-		"./auto-scroll/external": {
-			"types": "./dist/auto-scroll/external.d.ts",
-			"default": "./dist/auto-scroll/external.js"
-		},
-		"./auto-scroll/text-selection": {
-			"types": "./dist/auto-scroll/text-selection.d.ts",
-			"default": "./dist/auto-scroll/text-selection.js"
-		},
-		"./auto-scroll/unsafe-overflow/element": {
-			"types": "./dist/auto-scroll/unsafe-overflow/element.d.ts",
-			"default": "./dist/auto-scroll/unsafe-overflow/element.js"
-		},
-		"./auto-scroll/unsafe-overflow/external": {
-			"types": "./dist/auto-scroll/unsafe-overflow/external.d.ts",
-			"default": "./dist/auto-scroll/unsafe-overflow/external.js"
-		},
-		"./auto-scroll/unsafe-overflow/text-selection": {
-			"types": "./dist/auto-scroll/unsafe-overflow/text-selection.d.ts",
-			"default": "./dist/auto-scroll/unsafe-overflow/text-selection.js"
 		}
 	},
 	"scripts": {
@@ -87,12 +62,14 @@
 		"check": "tsc && tsc --project tests",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt .",
-		"test": "vitest run"
+		"test": "vitest run",
+		"test:browser": "playwright test"
 	},
 	"dependencies": {
 		"bind-event-listener": "^3.0.0"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.65.2",
 		"@testing-library/dom": "^10.4.2",
 		"@types/node": "^26.6.12",
 		"jsdom": "^31.3.0",

@@ -11,11 +11,11 @@
 
 Drag and drop on the browser's own drag events, for any framework or none: elements of the page,
 files and text from other applications, and dragged text selections. It also has the hitboxes to
-reorder lists and trees, and scrolls what is under the pointer during a drag.
+reorder lists and trees. Drags also work in the windows a page opens, and from one to another.
 
 **This is a modified copy of Atlassian's
 [Pragmatic drag and drop](https://github.com/atlassian/pragmatic-drag-and-drop).** It starts from
-version 4.0.2 of its core, 3.0.1 of its hitbox and 3.2.3 of its auto-scroll packages, at commit
+version 4.0.2 of its core and 3.0.1 of its hitbox package, at commit
 [`c96a4c8`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab).
 [What differs](#what-differs-from-pragmatic-drag-and-drop) is listed below. Atlassian doesn't
 maintain, sponsor or endorse this package: please report its problems
@@ -76,17 +76,15 @@ Drop targets can be nested: `location.current.dropTargets` lists them from the i
 
 ## Entry points
 
-| Import from                                           | What it holds                                                                                                                                                                                                                                                                                                        |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `horizon-drag-and-drop`                               | `combine`, `once`, `reorder`, `preventUnhandled`, and the types every kind of drag shares                                                                                                                                                                                                                            |
-| `horizon-drag-and-drop/element`                       | Dragged elements: `draggable`, `dropTargetForElements`, `monitorForElements`; the drag's picture: `setCustomNativeDragPreview`, `pointerOutsideOfPreview`, `centerUnderPointer`, `preserveOffsetOnSource`, `disableNativeDragPreview`, `scrollJustEnoughIntoView`; `blockDraggingToIFrames`, `formatURLsForExternal` |
-| `horizon-drag-and-drop/external`                      | Files, text and links from outside the page: `dropTargetForExternal`, `monitorForExternal`, `containsFiles`, `getFiles`, `containsText`, `getText`, `containsHTML`, `getHTML`, `containsURLs`, `getURLs`, `some`                                                                                                     |
-| `horizon-drag-and-drop/text-selection`                | Dragged text selections: `dropTargetForTextSelection`, `monitorForTextSelection`                                                                                                                                                                                                                                     |
-| `horizon-drag-and-drop/closest-edge`                  | The edge of a drop target nearest the pointer: `attachClosestEdge`, `extractClosestEdge`, `reorderWithEdge`, `getReorderDestinationIndex`                                                                                                                                                                            |
-| `horizon-drag-and-drop/list-item`                     | What a drop on a list item does (reorder before or after, combine): `attachInstruction`, `extractInstruction`                                                                                                                                                                                                        |
-| `horizon-drag-and-drop/tree-item`                     | What a drop on a tree item does (reorder above or below, make a child, move out): `attachInstruction`, `extractInstruction`                                                                                                                                                                                          |
-| `horizon-drag-and-drop/auto-scroll/…`                 | `element`, `external` or `text-selection`: scrolls an element or the page when the pointer nears an edge, `autoScrollForElements` and `autoScrollWindowForElements` for instance                                                                                                                                     |
-| `horizon-drag-and-drop/auto-scroll/unsafe-overflow/…` | The same three: goes on scrolling when the pointer is past the edge, `unsafeOverflowAutoScrollForElements` for instance                                                                                                                                                                                              |
+| Import from                            | What it holds                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `horizon-drag-and-drop`                | `combine`, `once`, `reorder`, `preventUnhandled`, and the types every kind of drag shares                                                                                                                                                                                                                            |
+| `horizon-drag-and-drop/element`        | Dragged elements: `draggable`, `dropTargetForElements`, `monitorForElements`; the drag's picture: `setCustomNativeDragPreview`, `pointerOutsideOfPreview`, `centerUnderPointer`, `preserveOffsetOnSource`, `disableNativeDragPreview`, `scrollJustEnoughIntoView`; `blockDraggingToIFrames`, `formatURLsForExternal` |
+| `horizon-drag-and-drop/external`       | Files, text and links from outside the page: `dropTargetForExternal`, `monitorForExternal`, `containsFiles`, `getFiles`, `containsText`, `getText`, `containsHTML`, `getHTML`, `containsURLs`, `getURLs`, `some`                                                                                                     |
+| `horizon-drag-and-drop/text-selection` | Dragged text selections: `dropTargetForTextSelection`, `monitorForTextSelection`                                                                                                                                                                                                                                     |
+| `horizon-drag-and-drop/closest-edge`   | The edge of a drop target nearest the pointer: `attachClosestEdge`, `extractClosestEdge`, `reorderWithEdge`, `getReorderDestinationIndex`                                                                                                                                                                            |
+| `horizon-drag-and-drop/list-item`      | What a drop on a list item does (reorder before or after, combine): `attachInstruction`, `extractInstruction`                                                                                                                                                                                                        |
+| `horizon-drag-and-drop/tree-item`      | What a drop on a tree item does (reorder above or below, make a child, move out): `attachInstruction`, `extractInstruction`                                                                                                                                                                                          |
 
 The types of each function are its reference: they document every argument.
 
@@ -143,6 +141,30 @@ draggable({
 
 `render` can return a function that cleans up, called once the browser has its picture.
 
+## Several windows
+
+A page can open a window with `window.open`, move elements into it and go on running their code. A
+same-origin iframe works the same way. Drags work inside each of these windows and from one to
+another, with the same calls:
+
+```js
+const popup = window.open('/panel', '', 'popup,width=400,height=600');
+
+popup.addEventListener('load', () => {
+	popup.document.body.append(panel);
+	const cleanup = dropTargetForElements({ element: panel, onDrop: addCard });
+	popup.addEventListener('pagehide', cleanup);
+});
+```
+
+- **Register an element once it is in its window.** When it moves to another one, run its cleanup and
+  register it again.
+- The library must be loaded once, in the page that opened the windows.
+- `clientX` and `clientY` are relative to the last window the pointer was in.
+- When the window a drag started from closes, the drag ends as a cancelled one. When another window
+  closes under the pointer, its drop targets are left and the drag goes on, unless it came from
+  outside the browser: it then ends, and starts again in the next window it enters.
+
 ## Testing
 
 The library ignores a drag event that has no `dataTransfer`, and says so in the console outside
@@ -152,14 +174,16 @@ production.
   [`@atlaskit/pragmatic-drag-and-drop-unit-testing`](https://www.npmjs.com/package/@atlaskit/pragmatic-drag-and-drop-unit-testing).
   `onDragStart` and `onDrag` run in an animation frame: wait for one after the event.
 - **In a browser test**, move the pointer rather than dispatch made-up events: Playwright's
-  `page.mouse` starts real drags.
+  `page.mouse` starts real drags. It stays in one page though: a drag between two windows needs the
+  system's pointer.
 
 ## What differs from Pragmatic drag and drop
 
-Compared with core 4.0.2, hitbox 3.0.1 and auto-scroll 3.2.3:
+Compared with core 4.0.2 and hitbox 3.0.1:
 
-- **One package.** Core, hitbox and auto-scroll are one package, and the others aren't in it
-  (React components, live region, migration tools, documentation).
+- **Drags work in several windows**: see [above](#several-windows).
+- **One package.** Core and hitbox are one package, and the others aren't in it (auto-scroll, React
+  components, live region, migration tools, documentation).
 - **New import paths**, in the table below. Names and signatures are the same.
 - **ES modules only**, compiled to ES2022: there is no CommonJS build.
 - **One dependency**: `@babel/runtime` and `raf-schd` are gone.
@@ -175,7 +199,6 @@ Compared with core 4.0.2, hitbox 3.0.1 and auto-scroll 3.2.3:
 | `/adapter/*-text-selection`                                           | `/text-selection`          |
 | `-hitbox/closest-edge`, `-hitbox/util/*`                              | `/closest-edge`            |
 | `-hitbox/list-item`, `-hitbox/tree-item`                              | `/list-item`, `/tree-item` |
-| `-auto-scroll/*`                                                      | `/auto-scroll/*`           |
 
 ## Contributing
 

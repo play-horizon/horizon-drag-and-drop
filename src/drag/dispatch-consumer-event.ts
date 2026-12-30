@@ -5,6 +5,7 @@
  * @module
  */
 import type { AllDragTypes, DragLocation, DragLocationHistory, EventPayloadMap } from '../types.ts';
+import { getWindowOfLocation } from './drag-windows.ts';
 import { makeFrameTask } from './frame-task.ts';
 
 const dragStart = makeFrameTask();
@@ -35,12 +36,32 @@ export function makeDispatch<DragType extends AllDragTypes>({
       the "drop" event */
 		updatedSourcePayload: DragType['payload'] | null;
 	}): void;
+	/** Settles the events that wait for a frame of a window that closes, as it has no more of them. */
+	closeWindow(view: Window): void;
+	/** Runs `run` now, or once every listener heard of the events being sent. */
+	afterEvents(run: () => void): void;
 } {
 	let previous: DragLocationHistory['previous'] = { dropTargets: [] };
 
 	function safeDispatch(args: Parameters<typeof dispatchEvent>[0]) {
 		dispatchEvent(args);
 		previous = { dropTargets: args.payload.location.current.dropTargets };
+	}
+
+	let sendingCount = 0;
+	const waiting: (() => void)[] = [];
+
+	/** Runs `send`, which sends events that belong together, then what waited for their end. */
+	function sendTogether(send: () => void) {
+		sendingCount++;
+		try {
+			send();
+		} finally {
+			sendingCount--;
+			while (sendingCount === 0 && waiting.length) {
+				waiting.shift()?.();
+			}
+		}
 	}
 
 	const dispatch = {
@@ -52,57 +73,65 @@ export function makeDispatch<DragType extends AllDragTypes>({
 				previous,
 				initial
 			};
-			// a `onGenerateDragPreview` does _not_ add another entry for `previous`
-			// onDragPreview
-			safeDispatch({
-				eventName: 'onGenerateDragPreview',
-				payload: {
-					source,
-					location,
-					nativeSetDragImage
-				}
-			});
-			dragStart.schedule(() => {
+			sendTogether(() => {
+				// a `onGenerateDragPreview` does _not_ add another entry for `previous`
+				// onDragPreview
 				safeDispatch({
-					eventName: 'onDragStart',
+					eventName: 'onGenerateDragPreview',
 					payload: {
 						source,
-						location
+						location,
+						nativeSetDragImage
 					}
 				});
+				dragStart.schedule(getWindowOfLocation(initial), () =>
+					sendTogether(() =>
+						safeDispatch({
+							eventName: 'onDragStart',
+							payload: {
+								source,
+								location
+							}
+						})
+					)
+				);
 			});
 		},
 		dragUpdate({ current }: { current: DragLocation }) {
-			dragStart.flush();
-			drag.cancel();
-			safeDispatch({
-				eventName: 'onDropTargetChange',
-				payload: {
-					source,
-					location: {
-						initial,
-						previous,
-						current
-					}
-				}
-			});
-		},
-		drag({ current }: { current: DragLocation }) {
-			drag.schedule(() => {
+			sendTogether(() => {
 				dragStart.flush();
-				const location = {
-					initial,
-					previous,
-					current
-				};
+				drag.cancel();
 				safeDispatch({
-					eventName: 'onDrag',
+					eventName: 'onDropTargetChange',
 					payload: {
 						source,
-						location
+						location: {
+							initial,
+							previous,
+							current
+						}
 					}
 				});
 			});
+		},
+		drag({ current }: { current: DragLocation }) {
+			drag.schedule(getWindowOfLocation(current), () =>
+				sendTogether(() => {
+					dragStart.flush();
+					const location = {
+						initial,
+						previous,
+						current
+					};
+					safeDispatch({
+						eventName: 'onDrag',
+						payload: {
+							source,
+							location
+						}
+					});
+				})
+			);
 		},
 		drop({
 			current,
@@ -114,19 +143,36 @@ export function makeDispatch<DragType extends AllDragTypes>({
           the "drop" event */
 			updatedSourcePayload: DragType['payload'] | null;
 		}) {
-			dragStart.flush();
-			drag.cancel();
-			safeDispatch({
-				eventName: 'onDrop',
-				payload: {
-					source: updatedSourcePayload ?? source,
-					location: {
-						current,
-						previous,
-						initial
+			sendTogether(() => {
+				dragStart.flush();
+				drag.cancel();
+				safeDispatch({
+					eventName: 'onDrop',
+					payload: {
+						source: updatedSourcePayload ?? source,
+						location: {
+							current,
+							previous,
+							initial
+						}
 					}
-				}
+				});
 			});
+		},
+		closeWindow(view: Window) {
+			if (dragStart.isWaitingIn(view)) {
+				dragStart.flush();
+			}
+			if (drag.isWaitingIn(view)) {
+				drag.cancel();
+			}
+		},
+		afterEvents(run: () => void) {
+			if (sendingCount === 0) {
+				run();
+				return;
+			}
+			waiting.push(run);
 		}
 	};
 	return dispatch;

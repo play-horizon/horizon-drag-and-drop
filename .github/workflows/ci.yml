@@ -46,3 +46,11 @@ jobs:
 
       - name: Build
         run: pnpm run build
+
+      # Real drags between two windows, of the package just built, in the three engines: each on a
+      # hidden screen (Xvfb), with the system's pointer.
+      - name: Install the browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Browser tests
+        run: pnpm exec playwright test

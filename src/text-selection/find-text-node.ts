@@ -4,12 +4,13 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
+import { isHTMLElement, isText } from '../dom/node-types.ts';
 import { isSafari } from '../browser/is-safari.ts';
 import { textMediaType } from '../media-types/text-media-type.ts';
 
 export function findTextNode(event: DragEvent): Text | null {
 	// Standard: the `event.target` should be the closest `Text` node.
-	if (event.target instanceof Text) {
+	if (isText(event.target)) {
 		return event.target;
 	}
 
@@ -30,7 +31,7 @@ export function findTextNode(event: DragEvent): Text | null {
 	 *
 	 * → https://bugs.webkit.org/show_bug.cgi?id=268959
 	 */
-	if (!(event.target instanceof HTMLElement)) {
+	if (!isHTMLElement(event.target)) {
 		return null;
 	}
 
@@ -49,9 +50,7 @@ export function findTextNode(event: DragEvent): Text | null {
 	 * Grab the first Text node and use that.
 	 * Only doing a single level search as that is all we need for this bug.
 	 */
-	const text: Text | undefined = Array.from(event.target.childNodes).find(
-		(node): node is Text => node.nodeType === Node.TEXT_NODE
-	);
+	const text: Text | undefined = Array.from(event.target.childNodes).find(isText);
 
 	return text ?? null;
 }

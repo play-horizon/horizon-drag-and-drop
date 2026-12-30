@@ -4,12 +4,20 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
+import { isIFrame } from '../dom/node-types.ts';
 import { isFirefox } from '../browser/is-firefox.ts';
 import { isSafari } from '../browser/is-safari.ts';
 import { isEnteringWindowInSafari } from './is-entering-window-in-safari.ts';
 import { isFromAnotherWindow } from './is-from-another-window.ts';
 
-export function isEnteringWindow({ dragEnter }: { dragEnter: DragEvent }): boolean {
+/** `view` is the window that heard the event. */
+export function isEnteringWindow({
+	view,
+	dragEnter
+}: {
+	view: Window;
+	dragEnter: DragEvent;
+}): boolean {
 	const { type, relatedTarget } = dragEnter;
 	if (type !== 'dragenter') {
 		return false;
@@ -37,7 +45,7 @@ export function isEnteringWindow({ dragEnter }: { dragEnter: DragEvent }): boole
 	 */
 
 	if (isFirefox()) {
-		return isFromAnotherWindow(relatedTarget);
+		return isFromAnotherWindow(view, relatedTarget);
 	}
 
 	/**
@@ -51,6 +59,5 @@ export function isEnteringWindow({ dragEnter }: { dragEnter: DragEvent }): boole
 	 */
 
 	// Case 2
-	// Using `instanceof` check as the element will be in the same `window`
-	return relatedTarget instanceof HTMLIFrameElement;
+	return isIFrame(relatedTarget);
 }

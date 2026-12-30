@@ -7,6 +7,7 @@
 import { bindAll } from 'bind-event-listener';
 
 import { isSafari } from '../browser/is-safari.ts';
+import { bindInEveryWindow } from './tracked-windows.ts';
 
 /* For "dragenter" events, the browser should set `relatedTarget` to the previous element.
  * For external drag operations, our first "dragenter" event should have a `event.relatedTarget` of `null`.
@@ -52,13 +53,17 @@ export const symbols: {
 		};
 	}
 
-	let state: State = getInitialState();
+	const states = new Map<Window, State>();
 
-	function resetState() {
-		state = getInitialState();
+	// A drag that ends does so in every window: the one it ends in doesn't hear the "dragend" of the
+	// one it started from.
+	function resetStates() {
+		for (const view of states.keys()) {
+			states.set(view, getInitialState());
+		}
 	}
 
-	// These event listeners are bound _forever_ and _never_ removed
+	// These event listeners are bound for as long as each window lasts
 	// We don't bother cleaning up these event listeners (for now)
 	// as this workaround is only for Safari
 
@@ -79,53 +84,69 @@ export const symbols: {
 	//   - it could be on an element that is pressed up against the window
 	//   - (so we cannot rely on `event.target` values)
 
-	bindAll(
-		window,
-		[
-			{
-				type: 'dragstart',
-				listener: () => {
-					state.enterCount = 0;
-					// drag start occurs in the source window
-					state.isOverWindow = true;
-					// When a drag first starts it will also trigger a "dragenter" on the draggable element
-				}
-			},
-			{
-				type: 'drop',
-				listener: resetState
-			},
-			{
-				type: 'dragend',
-				listener: resetState
-			},
-			{
-				type: 'dragenter',
-				listener: (event: DragEvent) => {
-					if (!state.isOverWindow && state.enterCount === 0) {
-						// Patching the `event` object
-						// The `event` object is shared with all event listeners for the event
-						(event as any)[symbols.isEnteringWindow] = true;
+	bindInEveryWindow((view) => {
+		states.set(view, getInitialState());
+
+		function getState(): State {
+			return states.get(view) ?? getInitialState();
+		}
+
+		const unbind = bindAll(
+			view,
+			[
+				{
+					type: 'dragstart',
+					listener: () => {
+						const state = getState();
+						state.enterCount = 0;
+						// drag start occurs in the source window
+						state.isOverWindow = true;
+						// When a drag first starts it will also trigger a "dragenter" on the draggable element
 					}
-					state.isOverWindow = true;
-					state.enterCount++;
-				}
-			},
-			{
-				type: 'dragleave',
-				listener: (event) => {
-					state.enterCount--;
-					if (state.isOverWindow && state.enterCount === 0) {
-						// Patching the `event` object as it is shared with all event listeners
-						// The `event` object is shared with all event listeners for the event
-						(event as any)[symbols.isLeavingWindow] = true;
-						state.isOverWindow = false;
+				},
+				{
+					type: 'drop',
+					listener: resetStates
+				},
+				{
+					type: 'dragend',
+					listener: resetStates
+				},
+				{
+					type: 'dragenter',
+					listener: (event: DragEvent) => {
+						const state = getState();
+						if (!state.isOverWindow && state.enterCount === 0) {
+							// Patching the `event` object
+							// The `event` object is shared with all event listeners for the event
+							(event as any)[symbols.isEnteringWindow] = true;
+						}
+						state.isOverWindow = true;
+						state.enterCount++;
+					}
+				},
+				{
+					type: 'dragleave',
+					listener: (event) => {
+						const state = getState();
+						state.enterCount--;
+						if (state.isOverWindow && state.enterCount === 0) {
+							// Patching the `event` object as it is shared with all event listeners
+							// The `event` object is shared with all event listeners for the event
+							(event as any)[symbols.isLeavingWindow] = true;
+							state.isOverWindow = false;
+						}
 					}
 				}
-			}
-		],
-		// using `capture: true` so that adding event listeners
-		// in bubble phase will have the correct symbols
-		{ capture: true }
-	);
+			],
+			// using `capture: true` so that adding event listeners
+			// in bubble phase will have the correct symbols
+			{ capture: true }
+		);
+
+		return function cleanup() {
+			unbind();
+			states.delete(view);
+		};
+	});
 })();

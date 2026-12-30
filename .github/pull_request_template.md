@@ -13,7 +13,7 @@
 
 ## Checklist
 
-- [ ] `pnpm lint`, `pnpm check`, `pnpm test` and `pnpm build` pass
+- [ ] `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` and `pnpm test:browser` pass
 - [ ] Tests cover the change
 - [ ] The README documents any change to the API or the behaviour
 - [ ] `version` in `package.json` is unchanged (see _Releases_ in `CONTRIBUTING.md`)

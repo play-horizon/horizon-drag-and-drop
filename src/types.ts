@@ -146,7 +146,8 @@ export type AllDragTypes = ElementDragType | ExternalDragType | TextSelectionDra
 
 export type AdapterAPI<DragType extends AllDragTypes> = {
 	canStart: (event: DragEvent) => boolean;
-	start: (args: { event: DragEvent; dragType: DragType }) => void;
+	/** `view` is the window that heard `event`. */
+	start: (args: { view: Window; event: DragEvent; dragType: DragType }) => void;
 };
 
 export type Input = {

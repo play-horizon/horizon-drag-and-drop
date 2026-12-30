@@ -18,6 +18,7 @@ import { makeAdapter } from '../drag/make-adapter.ts';
 import { warnAboutMissingDataTransfer } from '../drag/warn-about-missing-data-transfer.ts';
 import { isEnteringWindow } from '../windows/is-entering-window.ts';
 import { getBindingsForBrokenDrags } from '../drag/detect-broken-drag.ts';
+import { bindInEveryWindow, onWindowClose } from '../windows/tracked-windows.ts';
 import { getAvailableItems } from './get-available-items.ts';
 import { getAvailableTypes } from './get-available-types.ts';
 import { isAnAvailableType } from './is-an-available-type.ts';
@@ -36,91 +37,94 @@ export const adapter: {
 		// Binding to the `window` so that the element adapter
 		// has a chance to get in first on the`document`.
 		// We are giving preference to the element adapter.
-		return bind(window, {
-			type: 'dragenter',
-			listener(event: DragEvent) {
-				// drag operation was started within the document, it won't be an "external" drag
-				if (didDragStartLocally) {
-					return;
-				}
-
-				// Note: not checking if event was cancelled (`event.defaultPrevented`) as
-				// cancelling a "dragenter" accepts the drag operation (not prevent it)
-
-				// Something has gone wrong with our drag event
-				if (!event.dataTransfer) {
-					warnAboutMissingDataTransfer();
-					return;
-				}
-
-				if (!api.canStart(event)) {
-					return;
-				}
-
-				if (!isEnteringWindow({ dragEnter: event })) {
-					return;
-				}
-
-				// Note: not checking types for `elementAdapterNativeDataKey` as we expect to see that
-				// key when this library started the drag in another page
-				const types = getAvailableTypes(event.dataTransfer);
-
-				if (!types.length) {
-					return;
-				}
-				const locked: ExternalDragPayload = {
-					types,
-					items: [],
-					getStringData: () => null
-				};
-
-				api.start({
-					event,
-					dragType: {
-						type: 'external',
-						startedFrom: 'external',
-						payload: locked,
-						getDropPayload(event): ExternalDragPayload {
-							// this would be a platform error
-							// trying to handle it gracefully rather than throwing (for now)
-							if (!event.dataTransfer) {
-								return locked;
-							}
-
-							const items = getAvailableItems(event.dataTransfer);
-							// need to use `.bind` as `getData` is required
-							// to be run with `event.dataTransfer` as the "this" context
-							const nativeGetData = event.dataTransfer.getData.bind(event.dataTransfer);
-							return {
-								types,
-								items,
-								// return `null` if there is no result, otherwise string
-								getStringData(mediaType: string): string | null {
-									// not dragging the requested type
-									// return `null` (no result)
-									if (!types.includes(mediaType)) {
-										return null;
-									}
-
-									// nativeGetData will return `""` when there is no value,
-									// but at this point we know we will only get explicitly set
-									// values back as we have checked the `types`.
-									// `""` can be an explicitly set value.
-									const value = nativeGetData(mediaType);
-
-									// not exposing data for unavailable types
-									if (!isAnAvailableType({ type: mediaType, value })) {
-										return null;
-									}
-
-									return value;
-								}
-							};
-						}
+		return bindInEveryWindow((view) =>
+			bind(view, {
+				type: 'dragenter',
+				listener(event: DragEvent) {
+					// drag operation was started within the document, it won't be an "external" drag
+					if (didDragStartLocally) {
+						return;
 					}
-				});
-			}
-		});
+
+					// Note: not checking if event was cancelled (`event.defaultPrevented`) as
+					// cancelling a "dragenter" accepts the drag operation (not prevent it)
+
+					// Something has gone wrong with our drag event
+					if (!event.dataTransfer) {
+						warnAboutMissingDataTransfer();
+						return;
+					}
+
+					if (!api.canStart(event)) {
+						return;
+					}
+
+					if (!isEnteringWindow({ view, dragEnter: event })) {
+						return;
+					}
+
+					// Note: not checking types for `elementAdapterNativeDataKey` as we expect to see that
+					// key when this library started the drag in another page
+					const types = getAvailableTypes(event.dataTransfer);
+
+					if (!types.length) {
+						return;
+					}
+					const locked: ExternalDragPayload = {
+						types,
+						items: [],
+						getStringData: () => null
+					};
+
+					api.start({
+						view,
+						event,
+						dragType: {
+							type: 'external',
+							startedFrom: 'external',
+							payload: locked,
+							getDropPayload(event): ExternalDragPayload {
+								// this would be a platform error
+								// trying to handle it gracefully rather than throwing (for now)
+								if (!event.dataTransfer) {
+									return locked;
+								}
+
+								const items = getAvailableItems(event.dataTransfer);
+								// need to use `.bind` as `getData` is required
+								// to be run with `event.dataTransfer` as the "this" context
+								const nativeGetData = event.dataTransfer.getData.bind(event.dataTransfer);
+								return {
+									types,
+									items,
+									// return `null` if there is no result, otherwise string
+									getStringData(mediaType: string): string | null {
+										// not dragging the requested type
+										// return `null` (no result)
+										if (!types.includes(mediaType)) {
+											return null;
+										}
+
+										// nativeGetData will return `""` when there is no value,
+										// but at this point we know we will only get explicitly set
+										// values back as we have checked the `types`.
+										// `""` can be an explicitly set value.
+										const value = nativeGetData(mediaType);
+
+										// not exposing data for unavailable types
+										if (!isAnAvailableType({ type: mediaType, value })) {
+											return null;
+										}
+
+										return value;
+									}
+								};
+							}
+						}
+					});
+				}
+			})
+		);
 	}
 });
 
@@ -141,6 +145,7 @@ export const adapter: {
 		  }
 		| {
 				type: 'dragging';
+				source: Window;
 				cleanup: () => void;
 		  };
 
@@ -161,40 +166,52 @@ export const adapter: {
 	}
 
 	function bindEndEvents() {
-		return bindAll(
-			window,
-			[
-				{
-					type: 'dragend',
-					listener: clear
-				},
-				...getBindingsForBrokenDrags({ onDragEnd: clear })
-			],
-			// we want to make sure we get all the events,
-			// and this helps avoid not seeing events when folks stop
-			// them later on the event path
-			{ capture: true }
+		return bindInEveryWindow((view) =>
+			bindAll(
+				view,
+				[
+					{
+						type: 'dragend',
+						listener: clear
+					},
+					...getBindingsForBrokenDrags({ onDragEnd: clear })
+				],
+				// we want to make sure we get all the events,
+				// and this helps avoid not seeing events when folks stop
+				// them later on the event path
+				{ capture: true }
+			)
 		);
 	}
 
 	// we always keep this event listener active
-	bind(window, {
-		type: 'dragstart',
-		listener() {
-			// something bad has happened if this is true!
-			if (state.type !== 'idle') {
-				return;
-			}
-			// set our global flag
-			didDragStartLocally = true;
+	bindInEveryWindow((view) =>
+		bind(view, {
+			type: 'dragstart',
+			listener() {
+				// something bad has happened if this is true!
+				if (state.type !== 'idle') {
+					return;
+				}
+				// set our global flag
+				didDragStartLocally = true;
 
-			state = {
-				type: 'dragging',
-				cleanup: bindEndEvents()
-			};
-		},
-		// binding in the capture phase so these listeners are called
-		// before our listeners in the adapters `mount` function
-		options: { capture: true }
+				state = {
+					type: 'dragging',
+					source: view,
+					cleanup: bindEndEvents()
+				};
+			},
+			// binding in the capture phase so these listeners are called
+			// before our listeners in the adapters `mount` function
+			options: { capture: true }
+		})
+	);
+
+	// the "dragend" of a drag is sent to the window it started from
+	onWindowClose((view) => {
+		if (state.type === 'dragging' && state.source === view) {
+			clear();
+		}
 	});
 })();

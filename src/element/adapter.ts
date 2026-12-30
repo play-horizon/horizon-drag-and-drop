@@ -30,6 +30,8 @@ import { combine } from '../combine.ts';
 import { once } from '../once.ts';
 import { addAttribute } from '../dom/add-attribute.ts';
 import { androidFallbackText, isAndroid } from '../browser/android.ts';
+import { isHTMLElement } from '../dom/node-types.ts';
+import { bindInEveryWindow, trackWindowOf } from '../windows/tracked-windows.ts';
 import { getInput } from '../drag/get-input.ts';
 import { textMediaType } from '../media-types/text-media-type.ts';
 import { URLMediaType } from '../media-types/url-media-type.ts';
@@ -100,198 +102,201 @@ const adapter = makeAdapter<ElementDragType>({
 		 */
 		return combine(
 			honeyPotFix.bindEvents(),
-			bind(document, {
-				type: 'dragstart',
-				listener(event: DragEvent) {
-					if (!api.canStart(event)) {
-						return;
-					}
+			bindInEveryWindow((view) =>
+				bind(view.document, {
+					type: 'dragstart',
+					listener(event: DragEvent) {
+						if (!api.canStart(event)) {
+							return;
+						}
 
-					// If the "dragstart" event is cancelled, then a drag won't start
-					// There will be no further drag operation events (eg no "dragend" event)
-					if (event.defaultPrevented) {
-						return;
-					}
+						// If the "dragstart" event is cancelled, then a drag won't start
+						// There will be no further drag operation events (eg no "dragend" event)
+						if (event.defaultPrevented) {
+							return;
+						}
 
-					// Technically `dataTransfer` can be `null` according to the types
-					// But that behaviour does not seem to appear in the spec.
-					// If there is not `dataTransfer`, we can assume something is wrong and not
-					// start a drag
-					if (!event.dataTransfer) {
-						warnAboutMissingDataTransfer();
-						return;
-					}
+						// Technically `dataTransfer` can be `null` according to the types
+						// But that behaviour does not seem to appear in the spec.
+						// If there is not `dataTransfer`, we can assume something is wrong and not
+						// start a drag
+						if (!event.dataTransfer) {
+							warnAboutMissingDataTransfer();
+							return;
+						}
 
-					// the closest parent that is a draggable element will be marked as
-					// the `event.target` for the event
-					const target: EventTarget | null = event.target;
+						// the closest parent that is a draggable element will be marked as
+						// the `event.target` for the event
+						const target: EventTarget | null = event.target;
 
-					// this source is only for elements
-					// Note: only HTMLElements can have the "draggable" attribute
-					if (!(target instanceof HTMLElement)) {
-						return;
-					}
+						// this source is only for elements
+						// Note: only HTMLElements can have the "draggable" attribute
+						if (!isHTMLElement(target)) {
+							return;
+						}
 
-					// see if the thing being dragged is owned by us
-					const entry: DraggableArgs | undefined = draggableRegistry.get(target);
+						// see if the thing being dragged is owned by us
+						const entry: DraggableArgs | undefined = draggableRegistry.get(target);
 
-					// no matching element found
-					// → dragging an element with `draggable="true"` that is not controlled by us
-					if (!entry) {
-						return;
-					}
+						// no matching element found
+						// → dragging an element with `draggable="true"` that is not controlled by us
+						if (!entry) {
+							return;
+						}
 
-					/**
-					 * A text selection drag _can_ have the `draggable` element be
-					 * the `event.target` if the user is dragging the text selection
-					 * from the `draggable`.
-					 *
-					 * To know if the `draggable` is being dragged, we look at whether any
-					 * `"text/plain"` data is being dragged. If it is, then a text selection
-					 * drag is occurring.
-					 *
-					 * This behaviour has been validated on:
-					 *
-					 * - Chrome@128 on Android@14
-					 * - Chrome@128 on iOS@17.6.1
-					 * - Chrome@128 on Windows@11
-					 * - Chrome@128 on MacOS@14.6.1
-					 * - Firefox@129 on Windows@11 (not possible for user to select text in a draggable)
-					 * - Firefox@129 on MacOS@14.6.1 (not possible for user to select text in a draggable)
-					 *
-					 * Note: Could usually just use: `event.dataTransfer.types.includes(textMediaType)`
-					 * but unfortunately ProseMirror is always setting `""` as the dragged text
-					 *
-					 * Note: Unfortunately editor is (heavily) leaning on the current functionality today
-					 * and unwinding it will be a decent amount of effort. So for now, a text selection
-					 * where the `event.target` is a `draggable` element will still trigger the
-					 * element adapter.
-					 *
-					 * // Future state:
-					 * if(event.dataTransfer.getData(textMediaType)) {
-					 * 	return;
-					 * }
-					 *
-					 */
+						/**
+						 * A text selection drag _can_ have the `draggable` element be
+						 * the `event.target` if the user is dragging the text selection
+						 * from the `draggable`.
+						 *
+						 * To know if the `draggable` is being dragged, we look at whether any
+						 * `"text/plain"` data is being dragged. If it is, then a text selection
+						 * drag is occurring.
+						 *
+						 * This behaviour has been validated on:
+						 *
+						 * - Chrome@128 on Android@14
+						 * - Chrome@128 on iOS@17.6.1
+						 * - Chrome@128 on Windows@11
+						 * - Chrome@128 on MacOS@14.6.1
+						 * - Firefox@129 on Windows@11 (not possible for user to select text in a draggable)
+						 * - Firefox@129 on MacOS@14.6.1 (not possible for user to select text in a draggable)
+						 *
+						 * Note: Could usually just use: `event.dataTransfer.types.includes(textMediaType)`
+						 * but unfortunately ProseMirror is always setting `""` as the dragged text
+						 *
+						 * Note: Unfortunately editor is (heavily) leaning on the current functionality today
+						 * and unwinding it will be a decent amount of effort. So for now, a text selection
+						 * where the `event.target` is a `draggable` element will still trigger the
+						 * element adapter.
+						 *
+						 * // Future state:
+						 * if(event.dataTransfer.getData(textMediaType)) {
+						 * 	return;
+						 * }
+						 *
+						 */
 
-					const input: Input = getInput(event);
+						const input: Input = getInput(event);
 
-					const feedback: DraggableGetFeedbackArgs = {
-						element: entry.element,
-						dragHandle: entry.dragHandle ?? null,
-						input
-					};
+						const feedback: DraggableGetFeedbackArgs = {
+							element: entry.element,
+							dragHandle: entry.dragHandle ?? null,
+							input
+						};
 
-					// Check: does the draggable want to allow dragging?
-					if (entry.canDrag && !entry.canDrag(feedback)) {
-						// cancel drag operation if we cannot drag
-						event.preventDefault();
-						return;
-					}
-
-					// Check: is there a drag handle and is the user using it?
-					if (entry.dragHandle) {
-						// technically don't need this util, but just being
-						// consistent with how we look up what is under the users
-						// cursor.
-						const over = getElementFromPointWithoutHoneypot({
-							x: input.clientX,
-							y: input.clientY
-						});
-
-						// if we are not dragging from the drag handle (or something inside the drag handle)
-						// then we will cancel the active drag
-						if (!entry.dragHandle.contains(over)) {
+						// Check: does the draggable want to allow dragging?
+						if (entry.canDrag && !entry.canDrag(feedback)) {
+							// cancel drag operation if we cannot drag
 							event.preventDefault();
 							return;
 						}
-					}
 
-					/**
-					 *  **Goal**
-					 *  Pass information to other applications
-					 *
-					 * **Approach**
-					 *  Put data into the native data store
-					 *
-					 *  **What about the native adapter?**
-					 *  When the element adapter puts native data into the native data store
-					 *  the native adapter is not triggered in the current window,
-					 *  but a native adapter in an external window _can_ be triggered
-					 *
-					 *  **Why bake this into core?**
-					 *  This functionality could be pulled out and exposed inside of
-					 *  `onGenerateDragPreview`. But decided to make it a part of the
-					 *  base API as it felt like a common enough use case and ended
-					 *  up being a similar amount of code to include this function as
-					 *  it was to expose the hook for it
-					 */
-					const nativeData = entry.getInitialDataForExternal?.(feedback) ?? null;
+						// Check: is there a drag handle and is the user using it?
+						if (entry.dragHandle) {
+							// technically don't need this util, but just being
+							// consistent with how we look up what is under the users
+							// cursor.
+							const over = getElementFromPointWithoutHoneypot(view, {
+								x: input.clientX,
+								y: input.clientY
+							});
 
-					if (nativeData) {
-						for (const [key, data] of Object.entries(nativeData)) {
-							event.dataTransfer.setData(key, data ?? '');
+							// if we are not dragging from the drag handle (or something inside the drag handle)
+							// then we will cancel the active drag
+							if (!entry.dragHandle.contains(over)) {
+								event.preventDefault();
+								return;
+							}
 						}
+
+						/**
+						 *  **Goal**
+						 *  Pass information to other applications
+						 *
+						 * **Approach**
+						 *  Put data into the native data store
+						 *
+						 *  **What about the native adapter?**
+						 *  When the element adapter puts native data into the native data store
+						 *  the native adapter is not triggered in the current window,
+						 *  but a native adapter in an external window _can_ be triggered
+						 *
+						 *  **Why bake this into core?**
+						 *  This functionality could be pulled out and exposed inside of
+						 *  `onGenerateDragPreview`. But decided to make it a part of the
+						 *  base API as it felt like a common enough use case and ended
+						 *  up being a similar amount of code to include this function as
+						 *  it was to expose the hook for it
+						 */
+						const nativeData = entry.getInitialDataForExternal?.(feedback) ?? null;
+
+						if (nativeData) {
+							for (const [key, data] of Object.entries(nativeData)) {
+								event.dataTransfer.setData(key, data ?? '');
+							}
+						}
+
+						/**
+						 *  📱 For Android devices, a drag operation will not start unless
+						 * "text/plain" or "text/uri-list" data exists in the native data store
+						 * https://twitter.com/alexandereardon/status/1732189803754713424
+						 *
+						 * Tested on:
+						 * Device: Google Pixel 5
+						 * Android version: 14 (November 5, 2023)
+						 * Chrome version: 120.0
+						 */
+						if (
+							isAndroid() &&
+							!event.dataTransfer.types.includes(textMediaType) &&
+							!event.dataTransfer.types.includes(URLMediaType)
+						) {
+							event.dataTransfer.setData(textMediaType, androidFallbackText);
+						}
+
+						/**
+						 * 1. Must set any media type for `iOS15` to work
+						 * 2. We are also doing adding data so that the native adapter
+						 * can know that the element adapter has handled this drag
+						 *
+						 * We used to wrap this `setData()` in a `try/catch` for Firefox,
+						 * but it looks like that was not needed.
+						 *
+						 * Tested using: https://codesandbox.io/s/checking-firefox-throw-behaviour-on-dragstart-qt8h4f
+						 *
+						 * - ✅ Firefox@70.0 (Oct 2019) on macOS Sonoma
+						 * - ✅ Firefox@70.0 (Oct 2019) on macOS Big Sur
+						 * - ✅ Firefox@70.0 (Oct 2019) on Windows 10
+						 *
+						 * // just checking a few more combinations to be super safe
+						 *
+						 * - ✅ Chrome@78 (Oct 2019) on macOS Big Sur
+						 * - ✅ Chrome@78 (Oct 2019) on Windows 10
+						 * - ✅ Safari@14.1 on macOS Big Sur
+						 */
+						event.dataTransfer.setData(elementAdapterNativeDataKey, '');
+
+						const payload: ElementDragType['payload'] = {
+							element: entry.element,
+							dragHandle: entry.dragHandle ?? null,
+							data: entry.getInitialData?.(feedback) ?? {}
+						};
+
+						const dragType: ElementDragType = {
+							type: 'element',
+							payload,
+							startedFrom: 'internal'
+						};
+
+						api.start({
+							view,
+							event,
+							dragType
+						});
 					}
-
-					/**
-					 *  📱 For Android devices, a drag operation will not start unless
-					 * "text/plain" or "text/uri-list" data exists in the native data store
-					 * https://twitter.com/alexandereardon/status/1732189803754713424
-					 *
-					 * Tested on:
-					 * Device: Google Pixel 5
-					 * Android version: 14 (November 5, 2023)
-					 * Chrome version: 120.0
-					 */
-					if (
-						isAndroid() &&
-						!event.dataTransfer.types.includes(textMediaType) &&
-						!event.dataTransfer.types.includes(URLMediaType)
-					) {
-						event.dataTransfer.setData(textMediaType, androidFallbackText);
-					}
-
-					/**
-					 * 1. Must set any media type for `iOS15` to work
-					 * 2. We are also doing adding data so that the native adapter
-					 * can know that the element adapter has handled this drag
-					 *
-					 * We used to wrap this `setData()` in a `try/catch` for Firefox,
-					 * but it looks like that was not needed.
-					 *
-					 * Tested using: https://codesandbox.io/s/checking-firefox-throw-behaviour-on-dragstart-qt8h4f
-					 *
-					 * - ✅ Firefox@70.0 (Oct 2019) on macOS Sonoma
-					 * - ✅ Firefox@70.0 (Oct 2019) on macOS Big Sur
-					 * - ✅ Firefox@70.0 (Oct 2019) on Windows 10
-					 *
-					 * // just checking a few more combinations to be super safe
-					 *
-					 * - ✅ Chrome@78 (Oct 2019) on macOS Big Sur
-					 * - ✅ Chrome@78 (Oct 2019) on Windows 10
-					 * - ✅ Safari@14.1 on macOS Big Sur
-					 */
-					event.dataTransfer.setData(elementAdapterNativeDataKey, '');
-
-					const payload: ElementDragType['payload'] = {
-						element: entry.element,
-						dragHandle: entry.dragHandle ?? null,
-						data: entry.getInitialData?.(feedback) ?? {}
-					};
-
-					const dragType: ElementDragType = {
-						type: 'element',
-						payload,
-						startedFrom: 'internal'
-					};
-
-					api.start({
-						event,
-						dragType
-					});
-				}
-			})
+				})
+			)
 		);
 	},
 	dispatchEventToSource: <EventName extends keyof EventPayloadMap<ElementDragType>>({
@@ -345,6 +350,8 @@ export function draggable(args: DraggableArgs): CleanupFn {
 			});
 		}
 	}
+
+	trackWindowOf(args.element);
 
 	const cleanup = combine(
 		// making the draggable register the adapter rather than drop targets
