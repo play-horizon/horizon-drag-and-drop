@@ -5,6 +5,7 @@
 import { expect, it, vi } from 'vitest';
 import {
 	bindInEveryWindow,
+	forgetClosedWindows,
 	getWindowOf,
 	getWindows,
 	onWindowClose,
@@ -51,6 +52,27 @@ it('should forget a window that closes', () => {
 
 	unbind();
 	stopListening();
+});
+
+it('should forget, once, a window that closed without telling its page', () => {
+	const closed = openWindow();
+	const open = openWindow();
+	trackWindowOf(closed.add('div'));
+	trackWindowOf(open.add('div'));
+	const onClose = vi.fn();
+	const stopListening = onWindowClose(onClose);
+
+	closed.closeSilently();
+	forgetClosedWindows();
+	expect(onClose).toHaveBeenCalledExactlyOnceWith(closed.view);
+	expect(getWindows()).toEqual([window, open.view]);
+
+	closed.close();
+	forgetClosedWindows();
+	expect(onClose).toHaveBeenCalledTimes(1);
+
+	stopListening();
+	open.close();
 });
 
 it('should not track a window again once it closed', () => {

@@ -61,9 +61,23 @@ export function trackWindowOf(element: Element): void {
 	});
 }
 
+/**
+ * Stops tracking the windows that closed without telling their page: on macOS, WebKit tells the page
+ * of a window that closes during a drag only once the drag is over.
+ */
+export function forgetClosedWindows(): void {
+	for (const [ownerDocument, view] of otherWindows) {
+		if (view.closed) {
+			stopTracking(ownerDocument, view);
+		}
+	}
+}
+
 function stopTracking(ownerDocument: Document, view: Window): void {
+	if (!otherWindows.delete(ownerDocument)) {
+		return;
+	}
 	closedDocuments.add(ownerDocument);
-	otherWindows.delete(ownerDocument);
 	for (const { cleanups } of bindings) {
 		cleanups.get(view)?.();
 		cleanups.delete(view);

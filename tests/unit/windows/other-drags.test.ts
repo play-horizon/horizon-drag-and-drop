@@ -151,6 +151,28 @@ it('should end a drag from outside when the window under the pointer closes', ()
 	unbind();
 });
 
+it('should end a drag from outside when the window it left closed without telling its page', () => {
+	const unbind = combine(
+		dropTargetForExternal({ element: inMain }),
+		dropTargetForExternal({ element: inSecond })
+	);
+
+	fireDrag(inSecond, 'dragenter', { text: 'hello' });
+	second.closeSilently();
+	fireDrag(inMain, 'dragenter', { text: 'hello' });
+	expect(events).toEqual(['external start', 'external drop on 0']);
+
+	fireDrag(inMain, 'dragover');
+	fireDrag(inMain, 'drop', { text: 'hello' });
+	expect(events).toEqual([
+		'external start',
+		'external drop on 0',
+		'external start',
+		'external drop on 1'
+	]);
+	unbind();
+});
+
 it('should tell of the start of a drag from outside when the window it entered first closes', () => {
 	const unbind = dropTargetForExternal({ element: inSecond, canDrop: () => false });
 

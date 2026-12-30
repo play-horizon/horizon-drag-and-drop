@@ -161,6 +161,55 @@ it('should end the drag when the window it started from closes', () => {
 	expect(events).toEqual(['start', 'drop on target']);
 });
 
+it('should end the drag when the window it started from closed without telling its page', () => {
+	const source = register(second.add('div'), 'source');
+	const target = register(addToMain('div'), 'target');
+
+	lift(source);
+	moveOver(target, { x: 5 });
+	events.length = 0;
+	second.closeSilently();
+	moveOver(target, { x: 6 });
+	expect(events).toEqual(['over ', 'drop on ']);
+
+	// its page is told once the button is released
+	second.close();
+	expect(events).toEqual(['over ', 'drop on ']);
+});
+
+it('should tell no target of a drag that ends as the pointer enters it', () => {
+	const source = register(second.add('div'), 'source');
+	const target = addToMain('div');
+	const onDragEnter = vi.fn();
+	cleanups.push(dropTargetForElements({ element: target, onDragEnter }));
+
+	lift(source);
+	second.closeSilently();
+	const enter = fireDrag(target, 'dragenter');
+
+	expect(events.at(-1)).toBe('drop on ');
+	expect(onDragEnter).not.toHaveBeenCalled();
+	expect(enter.defaultPrevented).toBe(false);
+});
+
+it.each(['source', 'target'] as const)(
+	'should cancel a drop made just after the window of its %s closed without telling its page',
+	(closed) => {
+		const inSecond = register(second.add('div'), 'in second');
+		const inMain = register(addToMain('div'), 'in main');
+		const [source, target] = closed === 'source' ? [inSecond, inMain] : [inMain, inSecond];
+
+		lift(source);
+		moveOver(target);
+		events.length = 0;
+		second.closeSilently();
+		fireDrag(target, 'drop');
+		fireDrag(source, 'dragend');
+
+		expect(events).toEqual(['over ', 'drop on ']);
+	}
+);
+
 it('should end the drag before its start was told when its window closes', () => {
 	const source = register(second.add('div'), 'source');
 
@@ -168,6 +217,24 @@ it('should end the drag before its start was told when its window closes', () =>
 	second.close();
 
 	expect(events).toEqual(['start', 'over ', 'drop on ']);
+});
+
+it('should leave the targets of a window that closed without telling its page', () => {
+	const source = register(addToMain('div'), 'source');
+	const target = register(second.add('div'), 'target');
+
+	lift(source);
+	moveOver(target);
+	events.length = 0;
+	second.closeSilently();
+	fireDrag(target, 'dragover');
+	fireDrag(target, 'dragenter');
+	fireDrag(target, 'dragover');
+	expect(events).toEqual(['over ']);
+
+	moveOver(source, { x: 7 });
+	fireDrag(source, 'drop');
+	expect(events).toEqual(['over ', 'over source', 'drag at 7', 'drop on source']);
 });
 
 it('should go on with the drag when the window under the pointer closes', () => {
