@@ -1,6 +1,6 @@
 {
 	"name": "horizon-drag-and-drop",
-	"version": "0.0.0",
+	"version": "1.0.0",
 	"description": "Drag and drop on the browser's own drag events, for any framework: elements, files, text and hitboxes.",
 	"keywords": [
 		"dnd",
