@@ -13,9 +13,9 @@ under the Apache License 2.0. It is a modified copy of Atlassian's Pragmatic dra
 
 ## What you can change
 
-| Welcome as a pull request       | Open an issue first                  | Kept by the maintainers                                                 |
-| ------------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| Bug fixes, tests, documentation | The public API (entry points, types) | Runtime dependencies, workflows, releases and versions, licence, notice |
+| Welcome as a pull request                 | Open an issue first                  | Kept by the maintainers                                                 |
+| ----------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| Bug fixes, tests, documentation, the demo | The public API (entry points, types) | Runtime dependencies, workflows, releases and versions, licence, notice |
 
 What the maintainers keep still welcomes issues: report the problem, and one of us fixes it.
 When a pull request changes these files, GitHub asks us for a review
@@ -32,7 +32,10 @@ package aren't affected). `.node-version` names the Node version CI runs, and th
 git clone https://github.com/play-horizon/horizon-drag-and-drop.git
 cd horizon-drag-and-drop
 pnpm install --frozen-lockfile
+pnpm demo          # the demo, on http://localhost:5173
 ```
+
+The demo (`demo`) is a page with no framework, which runs the library from `src`.
 
 ## Checks
 
@@ -41,17 +44,19 @@ request.
 
 ```sh
 pnpm lint          # oxlint + oxfmt --check
-pnpm check         # type checking, of the library and of its tests
+pnpm check         # type checking, of the library, the demo and the tests
 pnpm test          # Vitest unit tests
 pnpm build         # builds the package into dist
-pnpm test:browser  # Playwright browser tests, of the built package
+pnpm demo:build    # builds the demo into build
+pnpm test:browser  # Playwright browser tests, of the built package and of the demo
 ```
 
 `pnpm format` fixes formatting. Files must use LF line endings.
 
-The browser tests do real drags between two windows, with the system's own pointer: Chromium and
-Firefox on Linux, macOS and Windows, and WebKit on Linux and macOS. `pnpm exec playwright install
---with-deps` installs the browsers.
+The browser tests do real drags between two windows, with the system's own pointer, and try each
+example of the demo, with the browser's. They run in Chromium and Firefox on Linux, macOS and
+Windows, and in WebKit on Linux and macOS. `pnpm exec playwright install --with-deps` installs the
+browsers.
 
 - **On Linux**, they run on hidden screens of their own, and need Xvfb.
 - **On macOS and Windows**, they take the pointer of your desktop for a few minutes: leave the mouse
@@ -97,7 +102,9 @@ for breaking changes.
 Only maintainers merge into `main`, and merging a release's pull request publishes it. CI checks
 the merged commit, with the browser tests; when no `v<version>` tag exists yet, it packs the
 library, publishes it to npm with provenance (trusted publishing, no stored token), then tags the
-commit and creates the GitHub release. A version that already has a tag publishes nothing.
+commit and creates the GitHub release. A version that already has a tag publishes nothing. Once CI
+passes on `main`, the demo is deployed to
+[GitHub Pages](https://play-horizon.github.io/horizon-drag-and-drop).
 
 Merge nothing else until the release's tag exists: GitHub lets no workflow tag a commit whose
 workflows differ from `main`'s. When one of these jobs fails, run the failed jobs of that run again.

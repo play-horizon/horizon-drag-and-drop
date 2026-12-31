@@ -47,6 +47,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Build the demo
+        run: pnpm run demo:build
+
   # Real drags between two windows, of the built package, with each system's own pointer: a drag
   # between windows is the system's, and differs from one to another. The job has no secret and
   # can't touch the cache of the others, as it runs a native program (robotjs).

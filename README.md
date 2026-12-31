@@ -21,6 +21,9 @@ version 4.0.2 of its core and 3.0.1 of its hitbox package, at commit
 maintain, sponsor or endorse this package: please report its problems
 [here](https://github.com/play-horizon/horizon-drag-and-drop/issues).
 
+Try it in the [live demo](https://play-horizon.github.io/horizon-drag-and-drop), whose code is in
+[`demo`](https://github.com/play-horizon/horizon-drag-and-drop/tree/main/demo).
+
 ---
 
 ## Installation
