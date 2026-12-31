@@ -7,7 +7,12 @@
 import { monitorForElements } from './adapter.ts';
 import type { CleanupFn } from '../types.ts';
 <<<<<<< ours
+<<<<<<< ours
 import { getWindows } from '../windows/tracked-windows.ts';
+||||||| the original before
+import { type CleanupFn } from '../types.ts';
+=======
+>>>>>>> the original at 9f7dc9f
 ||||||| the original before
 import { type CleanupFn } from '../types.ts';
 =======

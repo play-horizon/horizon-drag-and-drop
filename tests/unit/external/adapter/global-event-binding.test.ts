@@ -27,6 +27,11 @@ beforeEach(() => {
 	removeEventListener = vi.spyOn(window, 'removeEventListener');
 });
 
+beforeEach(() => {
+	addEventListener = vi.spyOn(window, 'addEventListener');
+	removeEventListener = vi.spyOn(window, 'removeEventListener');
+});
+
 afterEach(() => {
 	addEventListener.mockRestore();
 	removeEventListener.mockRestore();

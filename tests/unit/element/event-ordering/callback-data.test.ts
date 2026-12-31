@@ -235,8 +235,13 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 	// this won't result in any of the library's events being called
 ||||||| the original before
 	// this won't result in any pragmatic-dnd events being called
+<<<<<<< ours
 =======
 	// this won't result in any pragmatic-dnd events being called
+	// @ts-expect-error - TS2345 - Value may be undefined.
+>>>>>>> the original at 9f7dc9f
+||||||| the original before
+=======
 	// @ts-expect-error - TS2345 - Value may be undefined.
 >>>>>>> the original at 9f7dc9f
 	fireEvent.dragLeave(draggableEl);

@@ -9,6 +9,7 @@ import { getWindowOfLocation } from './drag-windows.ts';
 import { makeFrameTask } from './frame-task.ts';
 
 <<<<<<< ours
+<<<<<<< ours
 const dragStart = makeFrameTask();
 const drag = makeFrameTask();
 ||||||| the original before
@@ -18,6 +19,16 @@ import {
 	type DragLocationHistory,
 	type EventPayloadMap
 } from '../types.ts';
+||||||| the original before
+import {
+	type AllDragTypes,
+	type DragLocation,
+	type DragLocationHistory,
+	type EventPayloadMap
+} from '../types.ts';
+=======
+import type { AllDragTypes, DragLocation, DragLocationHistory, EventPayloadMap } from '../types.ts';
+>>>>>>> the original at 9f7dc9f
 
 const scheduleOnDrag = rafSchd((fn: () => void) => fn());
 

@@ -9,11 +9,39 @@ import { bind, bindAll } from 'bind-event-listener';
 import type {
 	AdapterAPI,
 <<<<<<< ours
+<<<<<<< ours
 	CleanupFn,
 	DropTargetArgs,
 	ExternalDragPayload,
 	ExternalDragType,
 	MonitorArgs
+||||||| the original before
+import {
+	type AdapterAPI,
+	type BaseEventPayload,
+	type CleanupFn,
+	type DropTargetArgs,
+	type DropTargetEventBasePayload,
+	type DropTargetEventPayloadMap,
+	type DropTargetGetFeedbackArgs,
+	type EventPayloadMap,
+	type ExternalDragPayload,
+	type ExternalDragType,
+	type MonitorArgs,
+	type MonitorGetFeedbackArgs
+=======
+	BaseEventPayload,
+	CleanupFn,
+	DropTargetArgs,
+	DropTargetEventBasePayload,
+	DropTargetEventPayloadMap,
+	DropTargetGetFeedbackArgs,
+	EventPayloadMap,
+	ExternalDragPayload,
+	ExternalDragType,
+	MonitorArgs,
+	MonitorGetFeedbackArgs
+>>>>>>> the original at 9f7dc9f
 ||||||| the original before
 import {
 	type AdapterAPI,
