@@ -59,6 +59,16 @@ Firefox on Linux, macOS and Windows, and WebKit on Linux and macOS. `pnpm exec p
   Accessibility, and accept when the system asks to let it control System Events, which places
   WebKit's windows.
 
+They don't cover:
+
+- **The released browsers** (Safari, Chrome, Edge, Firefox): the tests run the builds of WebKit,
+  Chromium and Firefox that Playwright ships. WebKit isn't run on Windows, where Safari doesn't exist.
+- **Drags from outside the browser** (files, text of another application): the unit tests do.
+- **Escape in WebKit on Linux**: the hidden screen has no window manager to give it the key. It is
+  tested on macOS.
+- **The browsers' limits** the README gives under _Several windows_: the tests leave out the picture
+  that makes WebKit deaf, and accept that Firefox loses the drop.
+
 ## Pull requests
 
 - Branch from `main` and keep one logical change per pull request. Fill in the pull request

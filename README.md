@@ -165,6 +165,14 @@ popup.addEventListener('load', () => {
   closes under the pointer, its drop targets are left and the drag goes on, unless it came from
   outside the browser: it then ends, and starts again in the next window it enters.
 
+Two limits come from the browsers, and are the same with no library in the page. We saw them in the
+builds that Playwright ships, and haven't tried them in Safari:
+
+- **Firefox on macOS** can lose a drop made in the fraction of a second after a window closed: the
+  drag ends as one dropped on nothing.
+- **WebKit** can stop hearing the mouse in the spot of an iframe where a drag with a picture of its
+  own (`setCustomNativeDragPreview`) was dropped.
+
 ## Testing
 
 The library ignores a drag event that has no `dataTransfer`, and says so in the console outside
