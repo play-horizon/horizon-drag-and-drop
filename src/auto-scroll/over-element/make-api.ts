@@ -21,7 +21,7 @@ export function makeApi<DragType extends AllDragTypes>({
 	autoScroll: (args: ElementAutoScrollArgs<DragType>) => CleanupFn;
 	autoScrollWindow: (args?: WindowAutoScrollArgs<DragType>) => CleanupFn;
 } {
-	const elementRegistry: WeakMap<Element, ElementAutoScrollArgs<DragType>> = new WeakMap();
+	const elementRegistry: WeakMap<Element, ElementAutoScrollArgs<DragType>[]> = new WeakMap();
 	const windowRegistry: Set<WindowAutoScrollArgs<DragType>> = new Set();
 
 	function autoScroll(args: ElementAutoScrollArgs<DragType>): CleanupFn {
@@ -49,22 +49,17 @@ export function makeApi<DragType extends AllDragTypes>({
 			}
 		}
 
-		// Warn if there is an existing registration
-		if (process.env.NODE_ENV !== 'production') {
-			const existing = elementRegistry.get(args.element);
-			if (existing) {
-				console.warn('You have already registered autoScrolling on the same element', {
-					existing,
-					proposed: args
-				});
-			}
-		}
-
-		elementRegistry.set(args.element, args);
-		trackWindowOf(args.element);
+		const { element } = args;
+		// each call has an entry of its own, even when the `args` object is shared between calls
+		const unique = { ...args };
+		elementRegistry.set(element, [...findEntries(element), unique]);
+		trackWindowOf(element);
 
 		return once(() => {
-			elementRegistry.delete(args.element);
+			elementRegistry.set(
+				element,
+				findEntries(element).filter((entry) => entry !== unique)
+			);
 		});
 	}
 
@@ -83,8 +78,8 @@ export function makeApi<DragType extends AllDragTypes>({
 		return once(cleanup);
 	}
 
-	function findEntry(element: Element): ElementAutoScrollArgs<DragType> | null {
-		return elementRegistry.get(element) ?? null;
+	function findEntries(element: Element): ElementAutoScrollArgs<DragType>[] {
+		return elementRegistry.get(element) ?? [];
 	}
 
 	function getWindowScrollEntries(): WindowAutoScrollArgs<DragType>[] {
@@ -106,7 +101,7 @@ export function makeApi<DragType extends AllDragTypes>({
 			view,
 			input: latestArgs.location.current.input,
 			source: latestArgs.source,
-			findEntry,
+			findEntries,
 			underUsersPointer,
 			timeSinceLastFrame,
 			getWindowScrollEntries

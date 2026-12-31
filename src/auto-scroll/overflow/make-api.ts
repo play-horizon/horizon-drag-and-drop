@@ -19,13 +19,15 @@ export function makeApi<DragType extends AllDragTypes>({
 }): {
 	unsafeOverflowAutoScroll: (args: UnsafeOverflowAutoScrollArgs<DragType>) => CleanupFn;
 } {
-	const ledger: Map<Element, UnsafeOverflowAutoScrollArgs<DragType>> = new Map();
+	const ledger: Set<UnsafeOverflowAutoScrollArgs<DragType>> = new Set();
 
 	function unsafeOverflowAutoScroll(args: UnsafeOverflowAutoScrollArgs<DragType>): CleanupFn {
-		ledger.set(args.element, args);
+		// each call has an entry of its own, even when the `args` object is shared between calls
+		const unique = { ...args };
+		ledger.add(unique);
 		trackWindowOf(args.element);
 
-		return () => ledger.delete(args.element);
+		return () => ledger.delete(unique);
 	}
 
 	function onFrame({
@@ -43,7 +45,7 @@ export function makeApi<DragType extends AllDragTypes>({
 			input: latestArgs.location.current.input,
 			source: latestArgs.source,
 			// the pointer's position means nothing in another window
-			entries: Array.from(ledger.values()).filter(({ element }) => getWindowOf(element) === view),
+			entries: Array.from(ledger).filter(({ element }) => getWindowOf(element) === view),
 			underUsersPointer,
 			timeSinceLastFrame
 		});

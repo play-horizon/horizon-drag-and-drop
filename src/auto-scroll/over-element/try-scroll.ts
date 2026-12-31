@@ -24,15 +24,15 @@ function isScrollingAvailable(value: AvailableScrollDirection): boolean {
 	return Boolean(value.top || value.left);
 }
 
-/** The element, or the nearest one it is in, that is registered for this kind of drag. */
+/** The element, or the nearest one it is in, registered for this kind of drag, and its registrations. */
 function findContainer<DragType extends AllDragTypes>(
 	target: Element | null,
-	findEntry: (element: Element) => ElementAutoScrollArgs<DragType> | null
-): ElementAutoScrollArgs<DragType> | null {
+	findEntries: (element: Element) => ElementAutoScrollArgs<DragType>[]
+): { element: Element; entries: ElementAutoScrollArgs<DragType>[] } | null {
 	for (let element = target; element; element = element.parentElement) {
-		const entry = findEntry(element);
-		if (entry) {
-			return entry;
+		const entries = findEntries(element);
+		if (entries.length) {
+			return { element, entries };
 		}
 	}
 	return null;
@@ -42,7 +42,7 @@ function tryScrollElements<DragType extends AllDragTypes>({
 	target,
 	input,
 	source,
-	findEntry,
+	findEntries,
 	timeSinceLastFrame,
 	available = { top: true, left: true }
 }: {
@@ -50,7 +50,7 @@ function tryScrollElements<DragType extends AllDragTypes>({
 	input: Input;
 	source: DragType['payload'];
 	timeSinceLastFrame: number;
-	findEntry: (element: Element) => ElementAutoScrollArgs<DragType> | null;
+	findEntries: (element: Element) => ElementAutoScrollArgs<DragType>[];
 	available?: AvailableScrollDirection;
 }): AvailableScrollDirection {
 	// we cannot do any more scrolling
@@ -58,19 +58,19 @@ function tryScrollElements<DragType extends AllDragTypes>({
 		return available;
 	}
 
-	const container = findContainer(target, findEntry);
+	const container = findContainer(target, findEntries);
 
 	// cannot find any more scroll containers
 	if (!container) {
 		return available;
 	}
 
-	const { element } = container;
+	const { element, entries } = container;
 
 	function continueSearchUp() {
 		return tryScrollElements({
 			target: element.parentElement,
-			findEntry,
+			findEntries,
 			source,
 			timeSinceLastFrame,
 			input,
@@ -84,8 +84,11 @@ function tryScrollElements<DragType extends AllDragTypes>({
 		element
 	};
 
+	// an element scrolls once, for the first registration that allows it
+	const entry = entries.find((entry) => !entry.canScroll || entry.canScroll(feedback));
+
 	// Engagement is not marked if scrolling is explicitly not allowed
-	if (container.canScroll && !container.canScroll(feedback)) {
+	if (!entry) {
 		return continueSearchUp();
 	}
 
@@ -93,9 +96,9 @@ function tryScrollElements<DragType extends AllDragTypes>({
 	// We are marking engagement as soon as the element is scrolled over
 	const engagement = markAndGetEngagement(element);
 
-	const config: InternalConfig = getInternalConfig(container.getConfiguration?.(feedback));
+	const config: InternalConfig = getInternalConfig(entry.getConfiguration?.(feedback));
 
-	const allowedAxis: AllowedAxis = container.getAllowedAxis?.(feedback) ?? 'all';
+	const allowedAxis: AllowedAxis = entry.getAllowedAxis?.(feedback) ?? 'all';
 
 	const scrollBy = getScrollBy({
 		element,
@@ -200,7 +203,7 @@ function tryScrollWindow<DragType extends AllDragTypes>({
 export function tryScroll<DragType extends AllDragTypes>({
 	view,
 	input,
-	findEntry,
+	findEntries,
 	timeSinceLastFrame,
 	source,
 	getWindowScrollEntries,
@@ -210,7 +213,7 @@ export function tryScroll<DragType extends AllDragTypes>({
 	input: Input;
 	timeSinceLastFrame: number;
 	source: DragType['payload'];
-	findEntry: (element: Element) => ElementAutoScrollArgs<DragType> | null;
+	findEntries: (element: Element) => ElementAutoScrollArgs<DragType>[];
 	getWindowScrollEntries: () => WindowAutoScrollArgs<DragType>[];
 	underUsersPointer: Element | null;
 }): void {
@@ -222,7 +225,7 @@ export function tryScroll<DragType extends AllDragTypes>({
 		timeSinceLastFrame,
 		input,
 		source,
-		findEntry
+		findEntries
 	});
 
 	// Check if we can do any window scrolling

@@ -234,26 +234,3 @@ it('should warn if an elements is registered but are not scrollable', () => {
 	cleanup();
 	warn.mockRestore();
 });
-
-it('should log a warning if an existing registration exists for an element', () => {
-	const { parentScrollContainer } = setupBasicScrollContainer();
-	const removeFromBody = appendToBody(parentScrollContainer);
-	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-	const cleanup1 = autoScrollForElements({
-		element: parentScrollContainer
-	});
-
-	expect(warn).not.toHaveBeenCalled();
-
-	const cleanup2 = autoScrollForElements({
-		element: parentScrollContainer
-	});
-
-	expect(warn).toHaveBeenCalled();
-
-	cleanup1();
-	cleanup2();
-	removeFromBody();
-	warn.mockRestore();
-});
