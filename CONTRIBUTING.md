@@ -84,7 +84,16 @@ Leave `version` in `package.json` as it is in your pull request. A maintainer re
 since: a patch for fixes, documentation and CI, a minor version for new features, a major version
 for breaking changes.
 
-Only maintainers merge into `main`.
+Only maintainers merge into `main`, and merging a release's pull request publishes it. CI checks
+the merged commit, with the browser tests; when no `v<version>` tag exists yet, it packs the
+library, publishes it to npm with provenance (trusted publishing, no stored token), then tags the
+commit and creates the GitHub release. A version that already has a tag publishes nothing.
+
+Merge nothing else until the release's tag exists: GitHub lets no workflow tag a commit whose
+workflows differ from `main`'s. When one of these jobs fails, run the failed jobs of that run again,
+or all of them after a day, as the built package is kept that long. If npm holds the version and the
+tag still can't be made, create the release by hand:
+`gh release create v<version> --target <commit> --generate-notes`.
 
 ## Daily checks
 
