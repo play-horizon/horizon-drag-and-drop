@@ -41,9 +41,12 @@ export function bringNearer(source: string, file: string, places: Places): strin
 		});
 }
 
-/** Our file for an upstream module, which its imports name without an extension. */
+/** Our file for an upstream module, which its imports name without an extension, or by its folder. */
 function placeOf(module: string, places: Places): string | undefined {
-	return places[`${module}.ts`] ?? places[`${module}.tsx`];
+	const extension = ['.ts', '.tsx', '/index.ts', '/index.tsx'].find(
+		(end) => module + end in places
+	);
+	return extension && places[module + extension];
 }
 
 /** The header of our files, which upstream's don't have. */

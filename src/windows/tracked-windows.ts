@@ -35,6 +35,11 @@ export function getWindows(): Window[] {
 	return [window, ...otherWindows.values()];
 }
 
+/** The page's own document, then those of the others. */
+export function getDocuments(): Document[] {
+	return [document, ...otherWindows.keys()];
+}
+
 /** Tracks the window an element is in, from now until that window closes, unless it already did. */
 export function trackWindowOf(element: Element): void {
 	const { ownerDocument } = element;

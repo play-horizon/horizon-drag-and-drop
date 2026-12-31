@@ -66,6 +66,10 @@
 		"./auto-scroll/text-selection": {
 			"types": "./dist/auto-scroll/text-selection.d.ts",
 			"default": "./dist/auto-scroll/text-selection.js"
+		},
+		"./live-region": {
+			"types": "./dist/live-region/index.d.ts",
+			"default": "./dist/live-region/index.js"
 		}
 	},
 	"scripts": {

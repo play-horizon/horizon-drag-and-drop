@@ -234,5 +234,10 @@
 	"packages/auto-scroll/src/unsafe-overflow/hitbox.ts": "src/auto-scroll/overflow/hitbox.ts",
 	"packages/auto-scroll/src/unsafe-overflow/make-api.ts": "src/auto-scroll/overflow/make-api.ts",
 	"packages/auto-scroll/src/unsafe-overflow/try-overflow-scroll.ts": "src/auto-scroll/overflow/try-overflow-scroll.ts",
-	"packages/auto-scroll/src/unsafe-overflow/types.ts": "src/auto-scroll/overflow/types.ts"
+	"packages/auto-scroll/src/unsafe-overflow/types.ts": "src/auto-scroll/overflow/types.ts",
+	"packages/live-region/__tests__/unit/announce.tsx": "tests/unit/live-region/announce.test.ts",
+	"packages/live-region/__tests__/unit/cleanup.tsx": "tests/unit/live-region/cleanup.test.ts",
+	"packages/live-region/__tests__/unit/dom.tsx": "tests/unit/live-region/dom.test.ts",
+	"packages/live-region/src/constants.tsx": "src/live-region/announce-delay.ts",
+	"packages/live-region/src/index.tsx": "src/live-region/index.ts"
 }

@@ -33,7 +33,7 @@
 			<p id="keys">Drag an item, or focus it and press the arrow keys.</p>
 			<section aria-labelledby="list-title">
 				<h2 id="list-title">List</h2>
-				<ul id="list" class="items" aria-labelledby="list-title"></ul>
+				<ul id="list" class="items" role="listbox" aria-labelledby="list-title"></ul>
 			</section>
 			<section aria-labelledby="tree-title">
 				<h2 id="tree-title">Tree</h2>
@@ -46,14 +46,14 @@
 						<div class="column-header">
 							<h3 id="to-do-title">To do</h3>
 						</div>
-						<ul id="to-do" class="items" aria-labelledby="to-do-title"></ul>
+						<ul id="to-do" class="items" role="listbox" aria-labelledby="to-do-title"></ul>
 					</div>
 					<div id="panel" class="column">
 						<div class="column-header">
 							<h3 id="done-title">Done</h3>
 							<button id="move-panel" type="button">Open in a window</button>
 						</div>
-						<ul id="done" class="items" aria-labelledby="done-title"></ul>
+						<ul id="done" class="items" role="listbox" aria-labelledby="done-title"></ul>
 					</div>
 				</div>
 				<p id="blocked" role="alert"></p>

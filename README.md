@@ -16,7 +16,8 @@ windows a page opens, and from one to another.
 
 **This is a fork of Atlassian's
 [Pragmatic drag and drop](https://github.com/atlassian/pragmatic-drag-and-drop).** It starts from
-version 4.0.2 of its core, 3.0.1 of its hitbox package and 3.2.3 of its auto-scroll package, at commit
+version 4.0.2 of its core, 3.0.1 of its hitbox package, 3.2.3 of its auto-scroll package and 2.1.0 of
+its live-region package, at commit
 [`c96a4c8`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab).
 [What differs](#what-differs-from-pragmatic-drag-and-drop) is listed below. Atlassian doesn't
 maintain, sponsor or endorse this package: please report its problems
@@ -92,6 +93,7 @@ Drop targets can be nested: `location.current.dropTargets` lists them from the i
 | `horizon-drag-and-drop/auto-scroll/element`        | Lists and windows that scroll while an element is dragged near their edges: `autoScrollForElements`, `autoScrollWindowForElements`, `unsafeOverflowAutoScrollForElements`                                                                                                                                            |
 | `horizon-drag-and-drop/auto-scroll/external`       | The same for what comes from outside the page: `autoScrollForExternal`, `autoScrollWindowForExternal`, `unsafeOverflowAutoScrollForExternal`                                                                                                                                                                         |
 | `horizon-drag-and-drop/auto-scroll/text-selection` | The same for text selections: `autoScrollForTextSelection`, `autoScrollWindowForTextSelection`, `unsafeOverflowAutoScrollForTextSelection`                                                                                                                                                                           |
+| `horizon-drag-and-drop/live-region`                | Messages for screen readers: `announce`, `cleanup`                                                                                                                                                                                                                                                                   |
 
 The types of each function are its reference: they document every argument.
 
@@ -156,6 +158,27 @@ const cleanup = combine(
   `autoScrollWindowForElements` is enough for all of them.
 - When the pointer leaves every window, what was scrolling goes on until its end, or until the
   pointer comes back or the drag ends. A drag from outside the browser ends as it leaves the window.
+
+## Screen readers
+
+A screen reader doesn't see where an item went. Say it once the item has moved, by a drop or with
+the keyboard:
+
+```js
+import { announce } from 'horizon-drag-and-drop/live-region';
+
+announce('Buy paint moved to Done, 1 of 3.');
+```
+
+- The message is spoken a second later, so that a change of the focus doesn't cut it. A newer one
+  takes the place of one that waits.
+- With [several windows](#several-windows), the message is spoken in the one that has the focus, since
+  screen readers ignore the others. The library knows the page's own window and those where an element
+  was registered.
+- `announce` adds a hidden element to each of these windows, with the role `status`, and uses it again
+  for the next messages. `cleanup` removes them.
+- Screen readers keep the arrow keys for reading, except on elements with a role that uses them. For
+  items the arrow keys move, use one such as `option` in a `listbox`, or `treeitem` in a `tree`.
 
 ## The drag's picture
 
@@ -233,14 +256,16 @@ production.
 Compared with the versions [NOTICE](./NOTICE) names:
 
 - **Drags work in several windows**: see [above](#several-windows).
-- **One package.** Core, hitbox and auto-scroll are one package, and the others aren't in it (React
-  components, live region, migration tools, documentation).
+- **One package.** Core, hitbox, auto-scroll and live-region are one package, and the others aren't
+  in it (React components, migration tools, documentation).
 - **New import paths**, in the table below. Names and signatures are the same.
 - **ES modules only**, compiled to ES2022: there is no CommonJS build.
 - **One dependency**: `@babel/runtime` and `raf-schd` are gone.
 - `reorder` returns an empty list for an empty list, not a list that holds `undefined`.
 - An element registered for automatic scrolling during one kind of drag never keeps the ones around
   it from scrolling during another kind.
+- `announce` speaks in the window that has the focus, and empties the live region before each message,
+  so that the same one can be spoken twice in a row.
 - The attributes and the media type the library writes are named after this package. A page can use
   both libraries, but neither sees the other's elements.
 
@@ -255,6 +280,7 @@ Compared with the versions [NOTICE](./NOTICE) names:
 | `-auto-scroll/element`, `-auto-scroll/unsafe-overflow/element`               | `/auto-scroll/element`        |
 | `-auto-scroll/external`, `-auto-scroll/unsafe-overflow/external`             | `/auto-scroll/external`       |
 | `-auto-scroll/text-selection`, `-auto-scroll/unsafe-overflow/text-selection` | `/auto-scroll/text-selection` |
+| `-live-region`                                                               | `/live-region`                |
 
 ## Contributing
 
