@@ -63,26 +63,26 @@ it('calling cleanup multiple times for a drop target registration should not aff
 		element: dropTarget
 	});
 
-	expect(dropTarget.hasAttribute('data-drop-target-for-element')).toBe(true);
+	expect(dropTarget.hasAttribute('data-horizon-drag-and-drop-target-for-element')).toBe(true);
 
 	cleanup1();
 
-	expect(dropTarget.hasAttribute('data-drop-target-for-element')).toBe(false);
+	expect(dropTarget.hasAttribute('data-horizon-drag-and-drop-target-for-element')).toBe(false);
 
 	// Create a separate drop target registration for the same element
 	const cleanup2 = dropTargetForElements({
 		element: dropTarget
 	});
 
-	expect(dropTarget.hasAttribute('data-drop-target-for-element')).toBe(true);
+	expect(dropTarget.hasAttribute('data-horizon-drag-and-drop-target-for-element')).toBe(true);
 
 	// Call the cleanup function for the first drop target registration of the element
 	cleanup1();
 
 	// The drop target registration should still be active
-	expect(dropTarget.hasAttribute('data-drop-target-for-element')).toBe(true);
+	expect(dropTarget.hasAttribute('data-horizon-drag-and-drop-target-for-element')).toBe(true);
 
 	cleanup2();
 
-	expect(dropTarget.hasAttribute('data-drop-target-for-element')).toBe(false);
+	expect(dropTarget.hasAttribute('data-horizon-drag-and-drop-target-for-element')).toBe(false);
 });

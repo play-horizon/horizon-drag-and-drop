@@ -34,7 +34,7 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 }): DropTargetAPI<DragType> {
 	const registry = new WeakMap<Element, DropTargetArgs<DragType>>();
 
-	const dropTargetDataAtt = `data-drop-target-for-${typeKey}`;
+	const dropTargetDataAtt = `data-horizon-drag-and-drop-target-for-${typeKey}`;
 	const dropTargetSelector = `[${dropTargetDataAtt}]`;
 
 	function addToRegistry(args: DropTargetArgs<DragType>): CleanupFn {
