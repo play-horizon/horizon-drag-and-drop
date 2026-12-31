@@ -2,6 +2,7 @@ node_modules
 
 # Output
 /dist
+/build
 /package
 /test-results
 /playwright-report

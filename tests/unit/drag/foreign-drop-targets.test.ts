@@ -1,6 +1,6 @@
 /**
- * Unit tests of drop targets nested with ones this library doesn't know: the original's, or a copy
- * of an element.
+ * Unit tests of drop targets nested with ones this library doesn't know: Pragmatic drag and drop's,
+ * or a copy of an element.
  * @module
  */
 import { afterEach, expect, test } from 'vitest';
@@ -34,7 +34,7 @@ function isParentEntered(inner: HTMLElement, parent: HTMLElement): boolean {
 	return isEntered;
 }
 
-test("a drop target of the original doesn't hide the ones it is in", () => {
+test("a drop target of Pragmatic drag and drop doesn't hide the ones it is in", () => {
 	const [inner, parent] = getBubbleOrderedTree();
 	inner.setAttribute('data-drop-target-for-element', 'true');
 

@@ -1,7 +1,7 @@
 # Contributing to horizon-drag-and-drop
 
 Thanks for helping. horizon-drag-and-drop is a drag and drop library for any framework, published
-under the Apache License 2.0. It is a modified copy of Atlassian's Pragmatic drag and drop, which
+under the Apache License 2.0. It is a fork of Atlassian's Pragmatic drag and drop, which
 [NOTICE](./NOTICE) credits. Bug reports, fixes and docs are all welcome.
 
 ## Before you start
@@ -13,9 +13,9 @@ under the Apache License 2.0. It is a modified copy of Atlassian's Pragmatic dra
 
 ## What you can change
 
-| Welcome as a pull request       | Open an issue first                  | Kept by the maintainers                                                 |
-| ------------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| Bug fixes, tests, documentation | The public API (entry points, types) | Runtime dependencies, workflows, releases and versions, licence, notice |
+| Welcome as a pull request                 | Open an issue first                  | Kept by the maintainers                                                 |
+| ----------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| Bug fixes, tests, documentation, the demo | The public API (entry points, types) | Runtime dependencies, workflows, releases and versions, licence, notice |
 
 What the maintainers keep still welcomes issues: report the problem, and one of us fixes it.
 When a pull request changes these files, GitHub asks us for a review
@@ -32,7 +32,10 @@ package aren't affected). `.node-version` names the Node version CI runs, and th
 git clone https://github.com/play-horizon/horizon-drag-and-drop.git
 cd horizon-drag-and-drop
 pnpm install --frozen-lockfile
+pnpm demo          # the demo, on http://localhost:5173
 ```
+
+The demo (`demo`) is a page with no framework, which runs the library from `src`.
 
 ## Checks
 
@@ -41,17 +44,19 @@ request.
 
 ```sh
 pnpm lint          # oxlint + oxfmt --check
-pnpm check         # type checking, of the library and of its tests
+pnpm check         # type checking, of the library, the demo and the tests
 pnpm test          # Vitest unit tests
 pnpm build         # builds the package into dist
-pnpm test:browser  # Playwright browser tests, of the built package
+pnpm demo:build    # builds the demo into build
+pnpm test:browser  # Playwright browser tests, of the built package and of the demo
 ```
 
 `pnpm format` fixes formatting. Files must use LF line endings.
 
-The browser tests do real drags between two windows, with the system's own pointer: Chromium and
-Firefox on Linux, macOS and Windows, and WebKit on Linux and macOS. `pnpm exec playwright install
---with-deps` installs the browsers.
+The browser tests do real drags between two windows, with the system's own pointer, and try each
+example of the demo, with the browser's. They run in Chromium and Firefox on Linux, macOS and
+Windows, and in WebKit on Linux and macOS. `pnpm exec playwright install --with-deps` installs the
+browsers.
 
 - **On Linux**, they run on hidden screens of their own, and need Xvfb.
 - **On macOS and Windows**, they take the pointer of your desktop for a few minutes: leave the mouse
@@ -97,7 +102,9 @@ for breaking changes.
 Only maintainers merge into `main`, and merging a release's pull request publishes it. CI checks
 the merged commit, with the browser tests; when no `v<version>` tag exists yet, it packs the
 library, publishes it to npm with provenance (trusted publishing, no stored token), then tags the
-commit and creates the GitHub release. A version that already has a tag publishes nothing.
+commit and creates the GitHub release. A version that already has a tag publishes nothing. Once CI
+passes on `main`, the demo is deployed to
+[GitHub Pages](https://play-horizon.github.io/horizon-drag-and-drop).
 
 Merge nothing else until the release's tag exists: GitHub lets no workflow tag a commit whose
 workflows differ from `main`'s. When one of these jobs fails, run the failed jobs of that run again.
@@ -105,9 +112,9 @@ The built package is kept for a day: if the publication to npm failed longer ago
 the jobs again. If npm holds the version and the tag still can't be made, create the release by hand:
 `gh release create v<version> --target <commit> --generate-notes`.
 
-## Changes of the original
+## Upstream changes
 
-Every Monday (and on demand from the Actions tab), **Changes of the original**
+Every Monday (and on demand from the Actions tab), **Upstream changes**
 (`.github/workflows/upstream.yml`) looks at what changed in Pragmatic drag and drop since the commit
 that [NOTICE](./NOTICE) names, in the source, the unit tests and the licence of the packages in
 `scripts/upstream/places.json`. It leaves out dependencies, versions, builds, documentation and the
@@ -115,28 +122,28 @@ other packages. When something concerns us, it opens a pull request, or adds a c
 to the one that is still open. When nothing does, it changes nothing, and the next run looks from
 the same commit.
 
-`scripts/upstream` does the work, and runs none of the original's code:
+`scripts/upstream` does the work, and runs none of upstream's code:
 
-- `places.json` says where each file of the original is here. A change goes to our file by a
-  three-way merge, once both versions of the original have our format, our imports and Vitest's names.
+- `places.json` says where each upstream file is here. A change goes to our file by a
+  three-way merge, once both upstream versions have our format, our imports and Vitest's names.
   A change of format or of their linter's comments alone is nothing.
 - **A conflict** stays in the file, between git's markers.
 - **Any other change** (a new file, a removed one, one we have no version of, a licence) is saved as
-  a patch in `scripts/upstream/to-place`. Place by hand what we want of it, then delete the patch.
+  a patch in `scripts/upstream/to-apply`. Apply by hand what we want of it, then delete the patch.
 
 The checks fail while a marker or a patch is left. They wait for a maintainer, who reads the change
 and starts them with "Approve workflows to run": this is code from outside that nobody has read yet.
 
 When you finish such a pull request:
 
-- Give each new file that comes from the original the header of the others ("Modified from
+- Give each new file that comes from upstream the header of the others ("Modified from
   Atlassian's Pragmatic drag and drop (NOTICE)."), and its place in `places.json`. A file you move
   here changes its place there too.
 - Keep NOTICE as the pull request leaves it: it is where the next run starts. To refuse a change,
   undo it in the pull request and merge the rest: closed, it would come back the next Monday.
-- A change of the original's licence or copyright notices goes in NOTICE and LICENSE.
+- A change of upstream's licence or copyright notices goes in NOTICE and LICENSE.
 
-To follow one more package of the original, take its files as they are at the commit NOTICE names,
+To follow one more upstream package, take its files as they are at the commit NOTICE names,
 add its files to `places.json` and its line to NOTICE.
 
 ## Daily checks

@@ -1,11 +1,11 @@
 /**
- * The text of the pull request that brings the original's changes: what was taken, and what is left
+ * The text of the pull request that brings upstream's changes: what was taken, and what is left
  * to a person.
  * @module
  */
 import type { Change, TakenChanges } from './take-changes.ts';
 
-const original = 'https://github.com/atlassian/pragmatic-drag-and-drop';
+const upstream = 'https://github.com/atlassian/pragmatic-drag-and-drop';
 
 /** GitHub refuses a longer text than 65,536 characters. */
 const maxLength = 65_000;
@@ -18,26 +18,26 @@ export function describeChanges(taken: TakenChanges): string {
 }
 
 function writeSections(taken: TakenChanges): string {
-	const { before, after, commits, merged, conflicts, toPlace, changelog } = taken;
+	const { before, after, commits, merged, conflicts, toApply, changelog } = taken;
 	return [
-		`What changed in the parts of [Pragmatic drag and drop](${original}) this library comes from, up to ${linkCommit(after)} ([everything since the last time](${original}/compare/${before}...${after})). A script took it: nobody has read it yet.`,
+		`What changed in the parts of [Pragmatic drag and drop](${upstream}) this library comes from, up to ${linkCommit(after)} ([everything since the last time](${upstream}/compare/${before}...${after})). A script took it: nobody has read it yet.`,
 		'## What is left to do',
 		[
 			...(conflicts.length > 0
 				? [
-						"- Settle the conflicts: git's markers are in the files, and the checks fail until then."
+						"- Resolve the conflicts: git's markers are in the files, and the checks fail until then."
 					]
 				: []),
-			...(toPlace.length > 0
+			...(toApply.length > 0
 				? [
-						'- Place by hand what each patch holds, or decide that we leave it out, then delete the patch: the checks fail until then.'
+						'- Apply by hand what each patch holds, or decide that we leave it out, then delete the patch: the checks fail until then.'
 					]
 				: []),
 			'- Read the change, then start the checks with "Approve workflows to run".',
-			'- Say in the README what no longer differs from the original, or differs now.'
+			'- Say in the README what no longer differs from upstream, or differs now.'
 		].join('\n'),
 		...listFiles('Conflicts', conflicts),
-		...listFiles('To place by hand', toPlace),
+		...listFiles('To apply by hand', toApply),
 		...(merged.length === 0
 			? []
 			: [
@@ -46,14 +46,14 @@ function writeSections(taken: TakenChanges): string {
 					listChanges(merged),
 					'</details>'
 				]),
-		"## The original's commits",
+		"## Upstream's commits",
 		commits.map(({ hash, day }) => `- ${linkCommit(hash)}, ${day}`).join('\n'),
-		...(changelog === '' ? [] : ["## The original's changelog", quote(changelog)])
+		...(changelog === '' ? [] : ["## Upstream's changelog", quote(changelog)])
 	].join('\n\n');
 }
 
 function linkCommit(hash: string): string {
-	return `[\`${hash.slice(0, 7)}\`](${original}/commit/${hash})`;
+	return `[\`${hash.slice(0, 7)}\`](${upstream}/commit/${hash})`;
 }
 
 function listFiles(title: string, changes: readonly Change[]): string[] {

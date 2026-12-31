@@ -1,5 +1,5 @@
 /**
- * Unit tests of take-changes.ts, on a small repository made for each test: the original's history,
+ * Unit tests of take-changes.ts, on a small repository made for each test: upstream's history,
  * and our copy of its files, moved and edited.
  * @module
  */
@@ -24,7 +24,7 @@ const header = `/**
 const notice = (commit: string, day: string, version: string) =>
 	`It holds what changed there up to commit ${commit}\n(${day}), which holds:\n\n    @atlaskit/pragmatic-drag-and-drop ${version}\n\nThe end.\n`;
 
-const original = {
+const upstream = {
 	'yarn.lock': 'one\n',
 	'packages/core/package.json': '{ "version": "1.0.0" }',
 	'packages/core/CHANGELOG.md': '# Core\n\n## 1.0.0\n',
@@ -74,9 +74,9 @@ function write(files: Record<string, string>): void {
 	}
 }
 
-/** Commits files on the original's branch, and gives the commit; ours are left in the folder. */
-function changeOriginal(files: Record<string, string>, removed: string[] = []): string {
-	git(repository, ['switch', '--quiet', 'original']);
+/** Commits files on upstream's branch, and gives the commit; ours are left in the folder. */
+function changeUpstream(files: Record<string, string>, removed: string[] = []): string {
+	git(repository, ['switch', '--quiet', 'upstream']);
 	write(files);
 	const day = {
 		GIT_AUTHOR_DATE: '2027-01-04T12:00:00Z',
@@ -87,17 +87,17 @@ function changeOriginal(files: Record<string, string>, removed: string[] = []): 
 	git(repository, ['add', ...Object.keys(files)]);
 	git(repository, ['commit', '--quiet', '--message', 'Synchronise latest changes']);
 	git(repository, ['switch', '--quiet', 'main']);
-	return git(repository, ['rev-parse', 'original']).trim();
+	return git(repository, ['rev-parse', 'upstream']).trim();
 }
 
 const read = (file: string) => readFileSync(path.join(repository, file), 'utf8');
 
 beforeEach(() => {
-	repository = mkdtempSync(path.join(tmpdir(), 'original-'));
-	git(repository, ['init', '--quiet', '--initial-branch', 'original']);
+	repository = mkdtempSync(path.join(tmpdir(), 'upstream-'));
+	git(repository, ['init', '--quiet', '--initial-branch', 'upstream']);
 	git(repository, ['config', 'user.name', 'Test']);
 	git(repository, ['config', 'user.email', 'test@example.com']);
-	write(original);
+	write(upstream);
 	git(repository, ['add', '--all']);
 	git(repository, ['commit', '--quiet', '--message', 'Start']);
 	start = git(repository, ['rev-parse', 'HEAD']).trim();
@@ -115,17 +115,17 @@ afterEach(() => {
 });
 
 test('a change goes to our file, whatever its place, its header, its format and its imports', () => {
-	const after = changeOriginal({
+	const after = changeUpstream({
 		'packages/core/package.json': '{ "version": "1.1.0" }',
 		'packages/core/CHANGELOG.md': '# Core\n\n## 1.1.0\n\n- Removes twice.\n\n## 1.0.0\n',
-		'packages/core/src/util/add.ts': original['packages/core/src/util/add.ts'].replace(
+		'packages/core/src/util/add.ts': upstream['packages/core/src/util/add.ts'].replace(
 			'return value - one;',
 			'return value - 2 * one;'
 		),
 		'packages/core/__tests__/unit/add.spec.ts': "jest.fn();\n\nit('adds one', () => {});\n"
 	});
 
-	expect(takeChanges(repository, 'original')).toEqual({
+	expect(takeChanges(repository, 'upstream')).toEqual({
 		before: start,
 		after,
 		commits: [{ hash: after, day: '2027-01-04' }],
@@ -134,7 +134,7 @@ test('a change goes to our file, whatever its place, its header, its format and 
 			{ from: 'packages/core/src/util/add.ts', to: 'src/add.ts' }
 		],
 		conflicts: [],
-		toPlace: [],
+		toApply: [],
 		changelog: '## 1.1.0\n\n- Removes twice.'
 	});
 	expect(read('src/add.ts')).toBe(`${header}import { one } from './numbers/one.ts';
@@ -152,24 +152,24 @@ export function remove(value: number) {
 });
 
 test('a conflict stays in our file, between markers', () => {
-	const after = changeOriginal({ 'packages/core/src/one.ts': 'export const one = 1.5;\n' });
+	const after = changeUpstream({ 'packages/core/src/one.ts': 'export const one = 1.5;\n' });
 
-	expect(takeChanges(repository, 'original')).toMatchObject({
+	expect(takeChanges(repository, 'upstream')).toMatchObject({
 		merged: [],
 		conflicts: [{ from: 'packages/core/src/one.ts', to: 'src/numbers/one.ts' }]
 	});
 	expect(read('src/numbers/one.ts')).toBe(`<<<<<<< ours
 export const one = 11;
-||||||| the original before
+||||||| upstream before
 export const one = 1;
 =======
 export const one = 1.5;
->>>>>>> the original at ${after.slice(0, 7)}
+>>>>>>> upstream at ${after.slice(0, 7)}
 `);
 });
 
 test('a new file, a removed one, one we have no version of and a licence are saved as patches', () => {
-	const after = changeOriginal(
+	const after = changeUpstream(
 		{
 			'packages/core/LICENSE.md': 'Another licence\n',
 			'packages/core/src/shim.ts': "export { one, two } from './one';\n",
@@ -177,12 +177,12 @@ test('a new file, a removed one, one we have no version of and a licence are sav
 		},
 		['packages/core/src/util/add.ts']
 	);
-	const folder = `scripts/upstream/to-place/${after.slice(0, 7)}`;
+	const folder = `scripts/upstream/to-apply/${after.slice(0, 7)}`;
 
-	expect(takeChanges(repository, 'original')).toMatchObject({
+	expect(takeChanges(repository, 'upstream')).toMatchObject({
 		merged: [],
 		conflicts: [],
-		toPlace: [
+		toApply: [
 			'packages/core/src/shim.ts',
 			'packages/core/LICENSE.md',
 			'packages/core/src/two.ts',
@@ -197,58 +197,58 @@ test('a new file, a removed one, one we have no version of and a licence are sav
 });
 
 test('nothing is written for a change of dependencies, versions, format or linter comments', () => {
-	changeOriginal({
+	changeUpstream({
 		'yarn.lock': 'two\n',
 		'packages/core/package.json': '{ "version": "1.0.1" }',
 		'packages/core/CHANGELOG.md': '# Core\n\n## 1.0.1\n\n- Updated dependencies.\n\n## 1.0.0\n',
 		'packages/core/src/one.ts': '// eslint-disable-next-line a-rule\nexport const one = 1\n'
 	});
 
-	expect(takeChanges(repository, 'original')).toBeUndefined();
+	expect(takeChanges(repository, 'upstream')).toBeUndefined();
 	expect(git(repository, ['status', '--porcelain'])).toBe('');
 });
 
 test('a change we already have is left out', () => {
-	changeOriginal({ 'packages/core/src/one.ts': 'export const one = 11;\n' });
+	changeUpstream({ 'packages/core/src/one.ts': 'export const one = 11;\n' });
 
-	expect(takeChanges(repository, 'original')).toBeUndefined();
+	expect(takeChanges(repository, 'upstream')).toBeUndefined();
 });
 
 test('the next time, only what changed since is taken', () => {
-	const first = changeOriginal({ 'packages/core/src/two.ts': 'export const two = 2;\n' });
-	takeChanges(repository, 'original');
+	const first = changeUpstream({ 'packages/core/src/two.ts': 'export const two = 2;\n' });
+	takeChanges(repository, 'upstream');
 	git(repository, ['add', '--all']);
 	git(repository, ['commit', '--quiet', '--message', 'The first changes']);
-	const second = changeOriginal({
-		'packages/core/src/util/add.ts': original['packages/core/src/util/add.ts'].replace(
+	const second = changeUpstream({
+		'packages/core/src/util/add.ts': upstream['packages/core/src/util/add.ts'].replace(
 			'value + one',
 			'one + value'
 		)
 	});
 
-	expect(takeChanges(repository, 'original')).toMatchObject({
+	expect(takeChanges(repository, 'upstream')).toMatchObject({
 		before: first,
 		after: second,
 		commits: [{ hash: second }],
 		merged: [{ to: 'src/add.ts' }],
-		toPlace: []
+		toApply: []
 	});
 	expect(read('src/add.ts')).toContain('return one + value;');
-	const patch = `scripts/upstream/to-place/${first.slice(0, 7)}/packages/core/src/two.ts.patch`;
+	const patch = `scripts/upstream/to-apply/${first.slice(0, 7)}/packages/core/src/two.ts.patch`;
 	expect(existsSync(path.join(repository, patch))).toBe(true);
 });
 
 test('a change after a line that a comment for the linter starts is taken', () => {
 	const line =
 		'/* eslint-disable a-rule */ export const one = 1;\n\nexport const two = 2;\n/* two */\n';
-	start = changeOriginal({ 'packages/core/src/one.ts': line });
-	changeOriginal({ 'packages/core/src/one.ts': line.replace('two = 2', 'two = 3') });
+	start = changeUpstream({ 'packages/core/src/one.ts': line });
+	changeUpstream({ 'packages/core/src/one.ts': line.replace('two = 2', 'two = 3') });
 	write({
 		NOTICE: notice(start, '4 January 2027', '1.0.0'),
 		'src/numbers/one.ts': 'export const one = 1;\n\nexport const two = 2;\n/* two */\n'
 	});
 
-	takeChanges(repository, 'original');
+	takeChanges(repository, 'upstream');
 
 	expect(read('src/numbers/one.ts')).toBe(
 		'export const one = 1;\n\nexport const two = 3;\n/* two */\n'
@@ -256,31 +256,31 @@ test('a change after a line that a comment for the linter starts is taken', () =
 });
 
 test('a package without unit tests can be followed', () => {
-	start = changeOriginal({
+	start = changeUpstream({
 		'packages/scroll/package.json': '{ "version": "2.0.0" }',
 		'packages/scroll/CHANGELOG.md': '# Scroll\n',
 		'packages/scroll/LICENSE.md': 'A licence\n',
 		'packages/scroll/src/speed.ts': 'export const speed = 1;\n'
 	});
-	changeOriginal({ 'packages/scroll/src/speed.ts': 'export const speed = 2;\n' });
+	changeUpstream({ 'packages/scroll/src/speed.ts': 'export const speed = 2;\n' });
 	write({
 		NOTICE: notice(start, '4 January 2027', '1.0.0'),
 		'scripts/upstream/places.json': '{ "packages/scroll/src/speed.ts": "src/scroll/speed.ts" }',
 		'src/scroll/speed.ts': 'export const speed = 1;\n'
 	});
 
-	takeChanges(repository, 'original');
+	takeChanges(repository, 'upstream');
 
 	expect(read('src/scroll/speed.ts')).toBe('export const speed = 2;\n');
 });
 
 test('a history without the commit NOTICE names, or without a part we watch, is refused', () => {
-	const removed = changeOriginal({}, ['packages/core/LICENSE.md']);
+	const removed = changeUpstream({}, ['packages/core/LICENSE.md']);
 	expect(() => takeChanges(repository, removed)).toThrow('packages/core/LICENSE.md');
 
 	expect(() => takeChanges(repository, `${start}^{tree}`)).toThrow('rev-parse');
 	write({
 		NOTICE: notice(git(repository, ['rev-parse', 'main']).trim(), '1 January 2027', '1.0.0')
 	});
-	expect(() => takeChanges(repository, 'original')).toThrow('merge-base --is-ancestor');
+	expect(() => takeChanges(repository, 'upstream')).toThrow('merge-base --is-ancestor');
 });

@@ -59,6 +59,8 @@
 	"scripts": {
 		"build": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc --project tsconfig.build.json",
 		"prepack": "pnpm run build && publint",
+		"demo": "vite",
+		"demo:build": "vite build",
 		"check": "tsc && tsc --project tests",
 		"lint": "oxlint . && oxfmt --check .",
 		"format": "oxfmt .",
@@ -78,6 +80,7 @@
 		"publint": "^0.3.25",
 		"robotjs": "0.9.1",
 		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
 		"vitest": "^5.1.2"
 	},
 	"devEngines": {

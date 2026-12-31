@@ -16,13 +16,13 @@ test('the text lists each change by what is left to do with it', () => {
 		commits: [{ hash: after, day: '2027-01-04' }],
 		merged: [{ from: 'packages/core/src/util/add.ts', to: 'src/add.ts' }],
 		conflicts: [{ from: 'packages/core/src/one.ts', to: 'src/one.ts' }],
-		toPlace: [{ from: 'packages/core/src/two.ts', to: 'two.ts.patch' }],
+		toApply: [{ from: 'packages/core/src/two.ts', to: 'two.ts.patch' }],
 		changelog: ''
 	});
 
 	expect(text).toContain('## Conflicts\n\n```\nsrc/one.ts\n  from packages/core/src/one.ts\n```\n');
 	expect(text).toContain(
-		'## To place by hand\n\n```\ntwo.ts.patch\n  from packages/core/src/two.ts\n```\n'
+		'## To apply by hand\n\n```\ntwo.ts.patch\n  from packages/core/src/two.ts\n```\n'
 	);
 	expect(text).toContain(
 		'## Applied cleanly\n\n<details><summary>Files: 1</summary>\n\n```\nsrc/add.ts\n  from packages/core/src/util/add.ts\n```\n'
@@ -30,19 +30,19 @@ test('the text lists each change by what is left to do with it', () => {
 	expect(text).toContain(
 		`- [\`bbbbbbb\`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/${after}), 2027-01-04`
 	);
-	expect(text).toContain('- Settle the conflicts');
-	expect(text).toContain('- Place by hand');
+	expect(text).toContain('- Resolve the conflicts');
+	expect(text).toContain('- Apply by hand');
 	expect(text).not.toContain('changelog');
 });
 
-test('nothing is left to settle nor to place when all applied cleanly', () => {
+test('nothing is left to resolve nor to apply when all applied cleanly', () => {
 	const text = describeChanges({
 		before,
 		after,
 		commits: [{ hash: after, day: '2027-01-04' }],
 		merged: [{ from: 'packages/core/src/util/add.ts', to: 'src/add.ts' }],
 		conflicts: [],
-		toPlace: [],
+		toApply: [],
 		changelog: ''
 	});
 
@@ -57,7 +57,7 @@ test("the changelog and the names of files can't leave their block of code", () 
 		commits: [],
 		merged: [],
 		conflicts: [{ from: 'a` closes #1 `.ts', to: 'src/a.ts' }],
-		toPlace: [],
+		toApply: [],
 		changelog: '- Thanks @someone\n```\n- See #1'
 	});
 
@@ -72,7 +72,7 @@ test('a text too long for GitHub is cut, and says so', () => {
 		commits: [],
 		merged: [],
 		conflicts: [{ from: 'packages/core/src/one.ts', to: 'src/one.ts' }],
-		toPlace: [],
+		toApply: [],
 		changelog: 'a'.repeat(70_000)
 	});
 

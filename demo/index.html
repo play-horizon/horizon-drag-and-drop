@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- The demo's page. main.ts fills the lists; window.html is the page of its second window. -->
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="description"
+			content="Demo of horizon-drag-and-drop: a list, columns, a second window, a tree and files."
+		/>
+		<title>horizon-drag-and-drop</title>
+		<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+		<link rel="stylesheet" href="./demo.css" />
+		<script type="module" src="./main.ts"></script>
+	</head>
+	<body>
+		<header>
+			<h1>horizon-drag-and-drop</h1>
+			<nav>
+				<a href="https://github.com/play-horizon/horizon-drag-and-drop">GitHub</a>
+				<a href="https://www.npmjs.com/package/horizon-drag-and-drop">npm</a>
+			</nav>
+			<label>
+				Theme
+				<select id="theme" autocomplete="off">
+					<option value="">System</option>
+					<option value="light">Light</option>
+					<option value="dark">Dark</option>
+				</select>
+			</label>
+		</header>
+		<main>
+			<p id="keys">Drag an item, or focus it and press the arrow keys.</p>
+			<section aria-labelledby="list-title">
+				<h2 id="list-title">List</h2>
+				<ul id="list" class="items" aria-labelledby="list-title"></ul>
+			</section>
+			<section aria-labelledby="tree-title">
+				<h2 id="tree-title">Tree</h2>
+				<ul id="tree" class="tree" role="tree" aria-labelledby="tree-title"></ul>
+			</section>
+			<section class="wide" aria-labelledby="columns-title">
+				<h2 id="columns-title">Columns</h2>
+				<div id="columns">
+					<div class="column">
+						<div class="column-header">
+							<h3 id="to-do-title">To do</h3>
+						</div>
+						<ul id="to-do" class="items" aria-labelledby="to-do-title"></ul>
+					</div>
+					<div id="panel" class="column">
+						<div class="column-header">
+							<h3 id="done-title">Done</h3>
+							<button id="move-panel" type="button">Open in a window</button>
+						</div>
+						<ul id="done" class="items" aria-labelledby="done-title"></ul>
+					</div>
+				</div>
+				<p id="blocked" role="alert"></p>
+			</section>
+			<section class="wide" aria-labelledby="files-title">
+				<h2 id="files-title">Files</h2>
+				<div id="drop-zone">
+					<p>Drop files here</p>
+					<button id="choose" type="button">Choose files</button>
+					<input id="chosen" type="file" multiple hidden aria-label="Files" />
+					<ul id="files" aria-label="Files received" aria-live="polite"></ul>
+				</div>
+			</section>
+		</main>
+	</body>
+</html>

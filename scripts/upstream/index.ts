@@ -1,8 +1,8 @@
 /**
- * Takes the original library's changes, run as `node scripts/upstream/index.ts <repository> <commit>
- * <report>` (by `.github/workflows/upstream.yml` every week): it applies them to the repository, up
- * to the commit, and writes the text of the pull request in the report. When nothing concerns us, it
- * writes no report.
+ * Takes upstream's changes, run as `node scripts/upstream/index.ts <repository> <commit> <report>`
+ * (by `.github/workflows/upstream.yml` every week): it applies them to the repository, up to the
+ * commit, and writes the text of the pull request in the report. When nothing concerns us, it writes
+ * no report.
  * @module
  */
 import { writeFileSync } from 'node:fs';
