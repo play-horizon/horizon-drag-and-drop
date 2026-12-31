@@ -66,8 +66,8 @@ They don't cover:
 - **Drags from outside the browser** (files, text of another application): the unit tests do.
 - **Escape in WebKit on Linux**: the hidden screen has no window manager to give it the key. It is
   tested on macOS.
-- **The browsers' limits** the README gives under _Several windows_: the tests leave out the picture
-  that makes WebKit deaf, and accept that Firefox loses the drop.
+- **The browsers' limits** the README gives under _Several windows_: the tests keep away from the
+  window that WebKit leaves on Linux, and accept that Firefox loses the drop.
 
 ## Pull requests
 
