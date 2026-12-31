@@ -9,7 +9,8 @@ Version 2.0:
     Copyright 2023 Atlassian Pty Ltd
     Copyright 2024 Atlassian Pty Ltd
 
-It starts from commit c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab (30 December 2026), which holds:
+It holds what changed there up to commit c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab
+(30 December 2026), which holds:
 
     @atlaskit/pragmatic-drag-and-drop 4.0.2
     @atlaskit/pragmatic-drag-and-drop-hitbox 3.0.1

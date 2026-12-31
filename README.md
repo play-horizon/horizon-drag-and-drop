@@ -187,7 +187,7 @@ production.
 
 ## What differs from Pragmatic drag and drop
 
-Compared with core 4.0.2 and hitbox 3.0.1:
+Compared with the versions [NOTICE](./NOTICE) names:
 
 - **Drags work in several windows**: see [above](#several-windows).
 - **One package.** Core and hitbox are one package, and the others aren't in it (auto-scroll, React
