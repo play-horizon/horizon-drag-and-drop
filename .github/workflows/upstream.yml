@@ -1,0 +1,153 @@
+name: Changes of the original
+
+# Once a week, opens a pull request with what changed in the original library, Pragmatic drag and
+# drop, in the parts this one comes from (scripts/upstream, CONTRIBUTING.md). When the last one is
+# still open, it adds a commit and a comment to it. It opens none when nothing there concerns us.
+#
+# The original's files come from outside. `take` reads them and merges them in ours, with no
+# permission to write, and never runs them. `propose` writes, from the patch `take` hands on, and
+# only in the folders such a patch can touch. Opening a pull request needs the repository's setting
+# "Allow GitHub Actions to create and approve pull requests", but no workflow here ever approves or
+# merges one: a person reads it, starts its checks and approves it.
+on:
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  take:
+    name: Take the changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    cache-mode: none
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      base: ${{ steps.result.outputs.base }}
+      branch: ${{ steps.open.outputs.branch }}
+      number: ${{ steps.open.outputs.number }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Look for the open pull request
+        id: open
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 \
+            --json number,headRefName,isCrossRepository --jq '
+              map(select((.isCrossRepository | not) and (.headRefName | startswith("upstream-changes-"))))
+              | first // empty | "number=\(.number)\nbranch=\(.headRefName)"' >> "$GITHUB_OUTPUT"
+
+      # The changes go on top of the open pull request, with what a person did there.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.open.outputs.branch }}
+          path: repository
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Take the changes
+        run: |
+          git -C repository fetch --quiet --no-tags https://github.com/atlassian/pragmatic-drag-and-drop.git main
+          node scripts/upstream/index.ts repository FETCH_HEAD "$RUNNER_TEMP/report.md"
+
+      - name: Make a patch
+        id: result
+        run: |
+          if [ ! -f "$RUNNER_TEMP/report.md" ]; then
+            exit 0
+          fi
+          git -C repository add --all --force
+          git -C repository diff --cached --binary > "$RUNNER_TEMP/changes.patch"
+          echo "base=$(git -C repository rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.result.outputs.base != ''
+        with:
+          name: changes
+          path: |
+            ${{ runner.temp }}/changes.patch
+            ${{ runner.temp }}/report.md
+          if-no-files-found: error
+          retention-days: 1
+
+  propose:
+    name: Propose them
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [take]
+    if: needs.take.outputs.base != ''
+    cache-mode: none
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.take.outputs.base }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: changes
+          path: ${{ runner.temp }}
+
+      - name: Apply the patch
+        run: |
+          git apply --index "$RUNNER_TEMP/changes.patch"
+          git diff --cached --name-only --no-renames -z |
+            while IFS= read -r -d '' file; do
+              case "$file" in
+                NOTICE | src/* | tests/unit/* | scripts/upstream/to-place/*) ;;
+                *)
+                  echo "::error::the patch changes $file"
+                  exit 1
+                  ;;
+              esac
+            done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet --message "CHORE: take the original's latest changes"
+
+      # A push that a person's one came before is refused: the next run takes the same changes. A
+      # branch without its pull request would stay unseen.
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.take.outputs.number }}
+          BRANCH: ${{ needs.take.outputs.branch || format('upstream-changes-{0}', github.run_id) }}
+        run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          git push "$remote" "HEAD:refs/heads/$BRANCH"
+          if [ -n "$NUMBER" ]; then
+            gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
+          elif ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "CHORE: take the original's latest changes" --body-file "$RUNNER_TEMP/report.md"; then
+            git push "$remote" --delete "$BRANCH"
+            exit 1
+          fi
