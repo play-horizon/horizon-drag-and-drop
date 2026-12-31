@@ -9,7 +9,7 @@ import { nextAnimationFrame } from '../../animation-frames.ts';
 import { fireEvent } from '@testing-library/dom';
 
 import { draggable, monitorForElements } from '../../../../src/element/adapter.ts';
-import { type CleanupFn } from '../../../../src/types.ts';
+import type { CleanupFn } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getElements, reset } from '../../harness.ts';
 
@@ -21,7 +21,9 @@ it('should not call a new monitor for an active event', () => {
 
 	const cleanups: CleanupFn[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: A }),
 		monitorForElements({
 			onGenerateDragPreview: () => {
@@ -42,6 +44,7 @@ it('should not call a new monitor for an active event', () => {
 	);
 	cleanups.push(cleanup);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 
 	expect(ordered).toEqual(['first:preview']);
@@ -56,6 +59,7 @@ it('should not call a new monitor for an active event', () => {
 	fireEvent.dragEnd(window);
 
 	// starting another drag
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 
 	// on the next drag, the new monitor has it's `onGenerateDragPreview` function called

@@ -33,8 +33,10 @@ it('should not update input published to users based on the "dragleave" event', 
 	}
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: ({ location }) =>
 				ordered.push(getEntry('draggable:preview', location.current.input)),
@@ -46,6 +48,7 @@ it('should not update input published to users based on the "dragleave" event', 
 				ordered.push(getEntry('draggable:change', location.current.input))
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: ({ location }) =>
 				ordered.push(getEntry('dropTarget:preview', location.current.input)),
@@ -75,6 +78,7 @@ it('should not update input published to users based on the "dragleave" event', 
 	expect(ordered).toEqual([]);
 
 	// starting a lift, this will trigger the previews to be generated
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A, getDefaultInput({ clientX: 1, clientY: 2 }));
 
 	expect(ordered).toEqual([
@@ -104,6 +108,7 @@ it('should not update input published to users based on the "dragleave" event', 
 	ordered.length = 0;
 
 	// [] -> [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A, getDefaultInput({ clientX: 5, clientY: 6 }));
 	expect(ordered).toEqual([
 		getEntry('draggable:change', { clientX: 5, clientY: 6 }),
@@ -114,6 +119,7 @@ it('should not update input published to users based on the "dragleave" event', 
 	ordered.length = 0;
 
 	// [A] -> [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, getDefaultInput({ clientX: 7, clientY: 8 }));
 	// no updates yet (need to wait for the next animation frame)
 	expect(ordered).toEqual([]);
@@ -127,6 +133,7 @@ it('should not update input published to users based on the "dragleave" event', 
 	ordered.length = 0;
 
 	// [A] -> cancel. Part 1: dragleave
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragLeave(A, getDefaultInput({ clientX: 9, clientY: 10 }));
 
 	// using input from last `dragOver`
@@ -139,6 +146,7 @@ it('should not update input published to users based on the "dragleave" event', 
 	ordered.length = 0;
 
 	// [A] -> cancel. Part 2: dragend
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnd(A, { clientX: 6, clientY: 7 });
 
 	// using input from "dragend"

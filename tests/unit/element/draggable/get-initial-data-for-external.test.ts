@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/dom';
 
 import { draggable, dropTargetForElements } from '../../../../src/element/adapter.ts';
 import { elementAdapterNativeDataKey } from '../../../../src/element/native-data-key.ts';
-import { type Input } from '../../../../src/types.ts';
+import type { Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,
@@ -30,8 +30,10 @@ it('should be able to add data to the native store', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getInitialData: () => ({ message: 'Own data' }),
 			getInitialDataForExternal: () => ({
@@ -41,6 +43,7 @@ it('should be able to add data to the native store', () => {
 			onGenerateDragPreview: () => ordered.push('draggable:preview')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('target(element):start')
 		})
@@ -50,6 +53,7 @@ it('should be able to add data to the native store', () => {
 		bubbles: true,
 		cancelable: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(start);
 
 	// native data attached to event
@@ -72,6 +76,7 @@ it('should be able to add data to the native store', () => {
 		bubbles: true,
 		cancelable: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(drop);
 
 	expect(start.dataTransfer?.getData('text/plain')).toBe('External data');
@@ -88,11 +93,14 @@ it('should only collect native data once during a drag', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialDataForExternal: getInitialDataForExternal,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
@@ -103,6 +111,7 @@ it('should only collect native data once during a drag', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	expect(ordered).toEqual(['draggable:preview']);
@@ -115,6 +124,7 @@ it('should only collect native data once during a drag', () => {
 	ordered.length = 0;
 
 	// Dragging over A
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	// not called until the next frame
 	expect(ordered).toEqual([]);
@@ -143,11 +153,15 @@ it('should not request native data from non-dragging draggables', () => {
 	const getDataB = vi.fn().mockImplementation(() => ({ name: 'B' }));
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A, B),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: A, getInitialDataForExternal: getDataA }),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: B, getInitialDataForExternal: getDataB })
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 
 	expect(getDataA).toHaveBeenCalledTimes(1);

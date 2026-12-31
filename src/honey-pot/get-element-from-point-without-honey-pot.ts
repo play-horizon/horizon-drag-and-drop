@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import { type Position } from '../types.ts';
+import type { Position } from '../types.ts';
 import { isHoneyPotElement } from './is-honey-pot-element.ts';
 
 /** The element of `view` at a point relative to that window. */

@@ -9,7 +9,7 @@ import { fireEvent } from '@testing-library/dom';
 import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
-import { type ExternalEventBasePayload } from '../../../../src/external/events.ts';
+import type { ExternalEventBasePayload } from '../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../src/combine.ts';
 import { containsHTML } from '../../../../src/external/contains-html.ts';
@@ -27,8 +27,10 @@ it('should pass when all drag types that match', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')
@@ -63,6 +65,7 @@ it('should pass when all drag types that match', () => {
 	ordered.length = 0;
 	payloads.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual(['A:enter']);
 	ordered.length = 0;
@@ -87,8 +90,10 @@ it('should pass when any drag type matches', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')
@@ -120,6 +125,7 @@ it('should pass when any drag type matches', () => {
 	ordered.length = 0;
 	payloads.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual(['A:enter']);
 	ordered.length = 0;
@@ -144,8 +150,10 @@ it('should not pass when no drag type matches', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')

@@ -5,7 +5,7 @@
  * @module
  */
 import { textMediaType } from '../media-types/text-media-type.ts';
-import { type ContainsSource } from './source.ts';
+import type { ContainsSource } from './source.ts';
 
 /** Whether plain text is dragged. */
 export function containsText({ source }: ContainsSource): boolean {

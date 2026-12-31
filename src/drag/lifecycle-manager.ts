@@ -8,13 +8,13 @@ import { bindAll } from 'bind-event-listener';
 
 import { getElementFromPointWithoutHoneypot } from '../honey-pot/get-element-from-point-without-honey-pot.ts';
 import { isHoneyPotElement } from '../honey-pot/is-honey-pot-element.ts';
-import {
-	type AllDragTypes,
-	type DragLocation,
-	type DropTargetAPI,
-	type DropTargetRecord,
-	type EventPayloadMap,
-	type Input
+import type {
+	AllDragTypes,
+	DragLocation,
+	DropTargetAPI,
+	DropTargetRecord,
+	EventPayloadMap,
+	Input
 } from '../types.ts';
 import { isLeavingWindow } from '../windows/is-leaving-window.ts';
 import {
@@ -56,7 +56,24 @@ function hasHierarchyChanged({
 	}
 	// not checking stickiness, data or dropEffect,
 	// just whether the hierarchy has changed
+<<<<<<< ours
 	return current.some((record, index) => record.element !== next[index]?.element);
+||||||| the original before
+	for (let i = 0; i < current.length; i++) {
+		if (current[i].element !== next[i].element) {
+			return true;
+		}
+	}
+	return false;
+=======
+	for (let i = 0; i < current.length; i++) {
+		// @ts-expect-error - TS2532 - Value may be undefined.
+		if (current[i].element !== next[i].element) {
+			return true;
+		}
+	}
+	return false;
+>>>>>>> the original at 9f7dc9f
 }
 
 function start<DragType extends AllDragTypes>({

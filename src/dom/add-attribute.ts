@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import { type CleanupFn } from '../types.ts';
+import type { CleanupFn } from '../types.ts';
 
 export function addAttribute(
 	element: Element,

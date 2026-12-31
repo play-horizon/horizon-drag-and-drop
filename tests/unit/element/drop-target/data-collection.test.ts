@@ -74,8 +74,10 @@ it('should recollect data and dropEffect during a drag', () => {
 	);
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			canDrop,
 			getData,
@@ -85,12 +87,14 @@ it('should recollect data and dropEffect during a drag', () => {
 			onDrag: () => ordered.push('a:drag')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrag: () => ordered.push('draggable:drag')
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl, getDefaultInput({ pageX: 10 }));
 
 	expect(ordered).toEqual([
@@ -103,9 +107,11 @@ it('should recollect data and dropEffect during a drag', () => {
 	ordered.length = 0;
 	{
 		const expected: ElementDropTargetGetFeedbackArgs = {
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			input: getDefaultInput({ pageX: 10 }),
 			source: {
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl,
 				dragHandle: null,
 				data: {}
@@ -123,6 +129,7 @@ it('should recollect data and dropEffect during a drag', () => {
 		getIsSticky.mockClear();
 	}
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, getDefaultInput({ pageX: 25 }));
 	nextAnimationFrame();
 
@@ -135,9 +142,11 @@ it('should recollect data and dropEffect during a drag', () => {
 	]);
 	{
 		const expected: ElementDropTargetGetFeedbackArgs = {
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			input: getDefaultInput({ pageX: 25 }),
 			source: {
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl,
 				dragHandle: null,
 				data: {}

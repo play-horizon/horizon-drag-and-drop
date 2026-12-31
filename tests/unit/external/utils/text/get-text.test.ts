@@ -9,7 +9,7 @@ import { fireEvent } from '@testing-library/dom';
 import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../../src/external/drop-target-for-external.ts';
-import { type ExternalEventBasePayload } from '../../../../../src/external/events.ts';
+import type { ExternalEventBasePayload } from '../../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../../src/combine.ts';
 import { getText } from '../../../../../src/external/get-text.ts';
@@ -22,8 +22,10 @@ test('when dragging no text, getText() should return null', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')
@@ -54,6 +56,7 @@ test('when dragging no text, getText() should return null', () => {
 	ordered.length = 0;
 	payloads.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 
 	expect(ordered).toEqual(['A:enter']);
@@ -77,8 +80,10 @@ test('when dragging text, getText() should return the text', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')
@@ -108,6 +113,7 @@ test('when dragging text, getText() should return the text', () => {
 	ordered.length = 0;
 	payloads.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 
 	expect(ordered).toEqual(['A:enter']);
@@ -131,8 +137,10 @@ test('when dragging multiple types of native data (including text), getText() sh
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('A:enter'),
 			onDrop: () => ordered.push('A:drop')
@@ -166,6 +174,7 @@ test('when dragging multiple types of native data (including text), getText() sh
 	ordered.length = 0;
 	payloads.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 
 	expect(ordered).toEqual(['A:enter']);

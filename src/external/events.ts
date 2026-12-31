@@ -4,14 +4,14 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import {
-	type BaseEventPayload,
-	type DropTargetEventBasePayload,
-	type DropTargetEventPayloadMap,
-	type DropTargetGetFeedbackArgs,
-	type EventPayloadMap,
-	type ExternalDragType,
-	type MonitorGetFeedbackArgs
+import type {
+	BaseEventPayload,
+	DropTargetEventBasePayload,
+	DropTargetEventPayloadMap,
+	DropTargetGetFeedbackArgs,
+	EventPayloadMap,
+	ExternalDragType,
+	MonitorGetFeedbackArgs
 } from '../types.ts';
 
 /**

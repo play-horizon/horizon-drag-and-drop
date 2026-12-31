@@ -4,16 +4,16 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import {
-	type AllDragTypes,
-	type CleanupFn,
-	type DropTargetAllowedDropEffect,
-	type DropTargetAPI,
-	type DropTargetArgs,
-	type DropTargetGetFeedbackArgs,
-	type DropTargetRecord,
-	type EventPayloadMap,
-	type Input
+import type {
+	AllDragTypes,
+	CleanupFn,
+	DropTargetAllowedDropEffect,
+	DropTargetAPI,
+	DropTargetArgs,
+	DropTargetGetFeedbackArgs,
+	DropTargetRecord,
+	EventPayloadMap,
+	Input
 } from '../types.ts';
 import { combine } from '../combine.ts';
 import { once } from '../once.ts';
@@ -283,7 +283,16 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 
 		const resultCaptureOrdered: DropTargetRecord[] = [];
 
+<<<<<<< ours
 		for (const [index, last] of lastCaptureOrdered.entries()) {
+||||||| the original before
+		for (let index = 0; index < lastCaptureOrdered.length; index++) {
+			const last: DropTargetRecord = lastCaptureOrdered[index];
+=======
+		for (let index = 0; index < lastCaptureOrdered.length; index++) {
+			// @ts-expect-error - TS2322 - Value may be undefined.
+			const last: DropTargetRecord = lastCaptureOrdered[index];
+>>>>>>> the original at 9f7dc9f
 			const fresh: DropTargetRecord | undefined = actualCaptureOrdered[index];
 
 			// if a record is in the new index -> use that

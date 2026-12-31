@@ -14,7 +14,7 @@ import {
 	type ElementEventPayloadMap,
 	monitorForElements
 } from '../../../../src/element/adapter.ts';
-import { type DropTargetRecord, type Input } from '../../../../src/types.ts';
+import type { DropTargetRecord, Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,
@@ -32,8 +32,10 @@ test('fire drag events', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDropTargetChange: () => ordered.push('draggable:change'),
@@ -45,6 +47,7 @@ test('fire drag events', () => {
 			onDrag: () => ordered.push('monitor:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDropTargetChange: () => ordered.push('a:change'),
@@ -53,6 +56,7 @@ test('fire drag events', () => {
 			onDrag: () => ordered.push('a:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDropTargetChange: () => ordered.push('b:change'),
@@ -62,6 +66,7 @@ test('fire drag events', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 
@@ -69,6 +74,7 @@ test('fire drag events', () => {
 	ordered.length = 0;
 
 	// no change in target
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(B);
 
 	// not called until next animation frame
@@ -88,8 +94,10 @@ test('drag events should be throttled', () => {
 	const initialInput: Input = getDefaultInput();
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDropTargetChange: () => ordered.push('draggable:change'),
@@ -101,6 +109,7 @@ test('drag events should be throttled', () => {
 			onDrag: () => ordered.push('monitor:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDropTargetChange: () => ordered.push('a:change'),
@@ -109,6 +118,7 @@ test('drag events should be throttled', () => {
 			onDrag: () => ordered.push('a:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDropTargetChange: () => ordered.push('b:change'),
@@ -118,6 +128,7 @@ test('drag events should be throttled', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, initialInput);
 	nextAnimationFrame();
 
@@ -128,8 +139,11 @@ test('drag events should be throttled', () => {
 	const second = getDefaultInput({ pageX: 2 });
 	const third = getDefaultInput({ pageX: 3 });
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(B, first);
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(B, second);
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(B, third);
 
 	// not called until next animation frame
@@ -144,12 +158,14 @@ test('drag events should be throttled', () => {
 
 	const initialDropTargets: DropTargetRecord[] = [
 		{
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			data: {},
 			dropEffect: 'move',
 			isActiveDueToStickiness: false
 		},
 		{
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			data: {},
 			dropEffect: 'move',
@@ -172,6 +188,7 @@ test('drag events should be throttled', () => {
 			}
 		},
 		source: {
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			dragHandle: null,
 			data: {}
@@ -192,9 +209,12 @@ test('a throttled drag event should be canceled by a drop target change', () => 
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(X),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDropTargetChange: () => ordered.push('draggable:change'),
@@ -206,6 +226,7 @@ test('a throttled drag event should be canceled by a drop target change', () => 
 			onDrag: () => ordered.push('monitor:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDropTargetChange: () => ordered.push('a:change'),
@@ -214,6 +235,7 @@ test('a throttled drag event should be canceled by a drop target change', () => 
 			onDrag: () => ordered.push('a:drag')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: X,
 			onDragStart: () => ordered.push('x:start'),
 			onDropTargetChange: () => ordered.push('x:change'),
@@ -223,6 +245,7 @@ test('a throttled drag event should be canceled by a drop target change', () => 
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 
@@ -230,11 +253,13 @@ test('a throttled drag event should be canceled by a drop target change', () => 
 	ordered.length = 0;
 
 	// Dragging item, drag event throttled
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	// not called until next animation frame
 	expect(ordered).toEqual([]);
 
 	// Changing drop targets [A] -> [X]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(X);
 
 	expect(ordered).toEqual([
@@ -263,8 +288,10 @@ test('a throttled drag event should be canceled by a drop', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDropTargetChange: () => ordered.push('draggable:change'),
@@ -278,6 +305,7 @@ test('a throttled drag event should be canceled by a drop', () => {
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDropTargetChange: () => ordered.push('a:change'),
@@ -288,17 +316,20 @@ test('a throttled drag event should be canceled by a drop', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 
 	expect(ordered).toEqual(['draggable:start', 'a:start', 'monitor:start']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	// not called until next animation frame
 	expect(ordered).toEqual([]);
 
 	// drop
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.drop(A);
 	expect(ordered).toEqual(['draggable:drop', 'a:drop', 'monitor:drop']);
 	ordered.length = 0;
@@ -315,8 +346,10 @@ test('a throttled drag event should be canceled by a cancel', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDropTargetChange: () => ordered.push('draggable:change'),
@@ -330,6 +363,7 @@ test('a throttled drag event should be canceled by a cancel', () => {
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDropTargetChange: () => ordered.push('a:change'),
@@ -340,12 +374,14 @@ test('a throttled drag event should be canceled by a cancel', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 
 	expect(ordered).toEqual(['draggable:start', 'a:start', 'monitor:start']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	// not called until next animation frame
 	expect(ordered).toEqual([]);

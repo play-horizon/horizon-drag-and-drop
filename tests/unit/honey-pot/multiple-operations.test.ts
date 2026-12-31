@@ -19,8 +19,10 @@ it('should work between multiple drag operations (success)', () => {
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -29,6 +31,7 @@ it('should work between multiple drag operations (success)', () => {
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -38,10 +41,14 @@ it('should work between multiple drag operations (success)', () => {
 	);
 
 	for (let i = 0; i < 5; i++) {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 1 + i, clientY: 1 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 2 + i, clientY: 2 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element);
 		// being accurate
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.cancel(element, { clientX: 0, clientY: 0 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -54,6 +61,7 @@ it('should work between multiple drag operations (success)', () => {
 		expect(ordered).toEqual(['draggable:start', 'dropTarget:start']);
 		ordered.length = 0;
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(element);
 
 		expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);
@@ -68,8 +76,10 @@ it('should work between multiple drag operations (cancel)', () => {
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -78,6 +88,7 @@ it('should work between multiple drag operations (cancel)', () => {
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -87,10 +98,14 @@ it('should work between multiple drag operations (cancel)', () => {
 	);
 
 	for (let i = 0; i < 5; i++) {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 1 + i, clientY: 1 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 2 + i, clientY: 2 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element);
 		// being accurate
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.cancel(element, { clientX: 0, clientY: 0 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -117,8 +132,10 @@ it('should work between multiple drag operations (broken drag)', () => {
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -127,6 +144,7 @@ it('should work between multiple drag operations (broken drag)', () => {
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -136,10 +154,14 @@ it('should work between multiple drag operations (broken drag)', () => {
 	);
 
 	for (let i = 0; i < 5; i++) {
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 1 + i, clientY: 1 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 4 + i, clientY: 2 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element, { clientX: 1 + i, clientY: 1 });
 		// being accurate
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.cancel(element, { clientX: 0, clientY: 0 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -167,8 +189,10 @@ it('should work between multiple drag operations (success + no pointer events)',
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -177,6 +201,7 @@ it('should work between multiple drag operations (success + no pointer events)',
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -187,6 +212,7 @@ it('should work between multiple drag operations (success + no pointer events)',
 
 	for (let i = 0; i < 5; i++) {
 		// TODO: does this not work with clientX and clientY: 0
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element, { clientX: 2 + i, clientY: 2 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -199,6 +225,7 @@ it('should work between multiple drag operations (success + no pointer events)',
 		expect(ordered).toEqual(['draggable:start', 'dropTarget:start']);
 		ordered.length = 0;
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(element);
 
 		expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);

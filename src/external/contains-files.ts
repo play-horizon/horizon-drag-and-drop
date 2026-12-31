@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import { type ContainsSource } from './source.ts';
+import type { ContainsSource } from './source.ts';
 
 /** Whether files are dragged. */
 export function containsFiles({ source }: ContainsSource): boolean {

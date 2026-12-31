@@ -12,7 +12,7 @@ import { once } from '../once.ts';
  * Returns `true` if a `Firefox` browser
  * */
 export const isFirefox: (this: unknown) => boolean = once(function isFirefox(): boolean {
-	if (process.env.NODE_ENV === 'test') {
+	if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'testing') {
 		return false;
 	}
 

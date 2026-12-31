@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import { type ContainsSource } from './source.ts';
+import type { ContainsSource } from './source.ts';
 
 /** Obtain an array of the dragged `File`s */
 export function getFiles({ source }: ContainsSource): File[] {

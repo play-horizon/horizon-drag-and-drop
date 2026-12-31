@@ -9,7 +9,7 @@ import { nextAnimationFrame } from '../../animation-frames.ts';
 import { fireEvent } from '@testing-library/dom';
 
 import { draggable, dropTargetForElements } from '../../../../src/element/adapter.ts';
-import { type Input } from '../../../../src/types.ts';
+import type { Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,
@@ -31,11 +31,14 @@ it('should only collect data once during a drag', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialData,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
@@ -46,6 +49,7 @@ it('should only collect data once during a drag', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	expect(ordered).toEqual(['draggable:preview']);
@@ -58,6 +62,7 @@ it('should only collect data once during a drag', () => {
 	ordered.length = 0;
 
 	// Dragging over A
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	// not called until the next frame
 	expect(ordered).toEqual([]);
@@ -86,11 +91,15 @@ it('should not request data from non-dragging draggables', () => {
 	const getDataB = vi.fn().mockImplementation(() => ({ name: 'B' }));
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A, B),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: A, getInitialData: getDataA }),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: B, getInitialData: getDataB })
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 
 	expect(getDataA).toHaveBeenCalledTimes(1);

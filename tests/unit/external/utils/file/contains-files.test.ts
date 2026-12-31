@@ -8,7 +8,7 @@ import { afterEach, expect, test } from 'vitest';
 import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../../src/external/drop-target-for-external.ts';
-import { type ExternalEventBasePayload } from '../../../../../src/external/events.ts';
+import type { ExternalEventBasePayload } from '../../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../../src/combine.ts';
 import { containsFiles } from '../../../../../src/external/contains-files.ts';
@@ -21,8 +21,10 @@ test('when dragging no files, containFiles() should return false', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -64,8 +66,10 @@ test('when dragging one file, containFiles() should return true', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -110,8 +114,10 @@ test('when dragging multiple files, containFiles() should return true', () => {
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -159,8 +165,10 @@ test('when dragging multiple types of native data (including files), containFile
 	const ordered: string[] = [];
 	const payloads: ExternalEventBasePayload[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({

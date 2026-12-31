@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
 import { elementAdapterNativeDataKey } from '../../../../src/element/native-data-key.ts';
-import { type ExternalEventBasePayload } from '../../../../src/external/events.ts';
+import type { ExternalEventBasePayload } from '../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getBubbleOrderedTree, nativeDrag, reset } from '../../harness.ts';
@@ -40,8 +40,10 @@ test('getData() should return null when nothing of that type is dragging', () =>
 	const bucket = getBucket();
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => {
 				ordered.push('A:enter');
@@ -66,6 +68,7 @@ test('getData() should return null when nothing of that type is dragging', () =>
 
 	nativeDrag.startExternal({ items: [{ type: 'text/plain', data: 'hello' }] });
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	nativeDrag.drop({
 		target: A,
@@ -86,8 +89,10 @@ test('getData() should return "" if "" is explicitly set', () => {
 	const bucket = getBucket();
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => {
 				ordered.push('A:enter');
@@ -112,6 +117,7 @@ test('getData() should return "" if "" is explicitly set', () => {
 
 	nativeDrag.startExternal({ items: [{ type: 'text/plain', data: '' }] });
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	nativeDrag.drop({
 		target: A,
@@ -130,8 +136,10 @@ test('getData() should return null if requesting the element adapter private key
 	const bucket = getBucket();
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => {
 				ordered.push('A:enter');
@@ -156,6 +164,7 @@ test('getData() should return null if requesting the element adapter private key
 
 	nativeDrag.startExternal({ items: [{ type: 'text/plain', data: '' }] });
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	nativeDrag.drop({
 		target: A,

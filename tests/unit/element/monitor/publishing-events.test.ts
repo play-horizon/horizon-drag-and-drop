@@ -47,8 +47,10 @@ it('should allow monitors to be added during a drag', () => {
 	const [A] = getElements('div');
 	const ordered: string[] = [];
 	const cleanupA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('a:preview'),
 			onDragStart: () => ordered.push('a:start'),
@@ -56,10 +58,12 @@ it('should allow monitors to be added during a drag', () => {
 			onDropTargetChange: () => ordered.push('a:change'),
 			onDrop: () => ordered.push('a:drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A })
 	);
 
 	// lifting in [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 	expect(ordered).toEqual(['a:preview', 'a:start']);
 	ordered.length = 0;
@@ -98,8 +102,10 @@ it('should allow monitors to be removed during a drag', () => {
 	const ordered: string[] = [];
 
 	const cleanupA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('a:preview'),
 			onDragStart: () => ordered.push('a:start'),
@@ -107,6 +113,7 @@ it('should allow monitors to be removed during a drag', () => {
 			onDropTargetChange: () => ordered.push('a:change'),
 			onDrop: () => ordered.push('a:drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A })
 	);
 	const cleanupMonitor = monitorForElements({
@@ -118,6 +125,7 @@ it('should allow monitors to be removed during a drag', () => {
 	});
 
 	// lifting in [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 	expect(ordered).toEqual(['a:preview', 'monitor:preview', 'a:start', 'monitor:start']);
 	ordered.length = 0;
@@ -152,8 +160,11 @@ it('should only call canMonitor() at the start of a drag for mounted monitors', 
 	const canMonitor = vi.fn(() => true);
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		draggable({ element: A }),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A }),
 		monitorForElements({
 			canMonitor: canMonitor,
@@ -169,6 +180,7 @@ it('should only call canMonitor() at the start of a drag for mounted monitors', 
 	for (let i = 0; i < 5; i++) {
 		// lifting in [A]
 		expect(canMonitor).toHaveBeenCalledTimes(0);
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(A);
 		expect(canMonitor).toHaveBeenCalledTimes(1);
 		canMonitor.mockClear();
@@ -208,12 +220,15 @@ it('should allow canMonitor() to return different results between drags', () => 
 	let canMonitor: boolean = false;
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDrop: () => ordered.push('draggable:drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A }),
 		monitorForElements({
 			canMonitor: () => canMonitor,
@@ -223,6 +238,7 @@ it('should allow canMonitor() to return different results between drags', () => 
 	);
 
 	// drag1: lifting in [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 	expect(ordered).toEqual(['draggable:preview']);
 	ordered.length = 0;
@@ -234,6 +250,7 @@ it('should allow canMonitor() to return different results between drags', () => 
 
 	// drag2: lifting in [A] again, but allowing monitoring this time
 	canMonitor = true;
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 	expect(ordered).toEqual(['draggable:preview', 'monitor:preview']);
 	ordered.length = 0;
@@ -251,8 +268,10 @@ it('should not publish events to a monitor if it is added during an active event
 	let cleanupMonitor: () => void = () => {};
 
 	const cleanupA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => {
 				ordered.push('draggable:start');
@@ -270,10 +289,12 @@ it('should not publish events to a monitor if it is added during an active event
 			},
 			onDrop: () => ordered.push('monitor(a):drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A })
 	);
 
 	// lifting in [A] which will add a monitor during the event
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 	expect(ordered).toEqual(['draggable:start', 'monitor(a):start']);
 	ordered.length = 0;
@@ -295,8 +316,10 @@ it('should call canMonitor() when a monitor is registered, if it is registered d
 	const canMonitor = vi.fn(() => true);
 
 	const cleanupA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getInitialData: () => ({ name: 'Alex' }),
 			onGenerateDragPreview: () => ordered.push('a:preview'),
@@ -305,11 +328,13 @@ it('should call canMonitor() when a monitor is registered, if it is registered d
 			onDropTargetChange: () => ordered.push('a:change'),
 			onDrop: () => ordered.push('a:drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A, getData: () => ({ name: 'Sam' }) })
 	);
 
 	// lifting in [A]
 	const initialInput = getDefaultInput({ clientX: 20 });
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A, initialInput);
 	expect(ordered).toEqual(['a:preview', 'a:start']);
 	ordered.length = 0;
@@ -330,6 +355,7 @@ it('should call canMonitor() when a monitor is registered, if it is registered d
 		expect(canMonitor).toHaveBeenCalledTimes(1);
 		const expected: ElementMonitorGetFeedbackArgs = {
 			source: {
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				data: { name: 'Alex' },
 				dragHandle: null
@@ -338,6 +364,7 @@ it('should call canMonitor() when a monitor is registered, if it is registered d
 				input: initialInput,
 				dropTargets: [
 					{
+						// @ts-expect-error - TS2322 - Value may be undefined.
 						element: A,
 						dropEffect: 'move',
 						data: { name: 'Sam' },
@@ -369,6 +396,7 @@ it('should call canMonitor() when a monitor is registered, if it is registered d
 	expect(canMonitor).toHaveBeenCalledTimes(0);
 
 	// starting another drag
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 
 	// on the next drag, the new monitor has it's `onGenerateDragPreview` function called
@@ -384,8 +412,10 @@ it('should not publish events to monitors added during a drag if they say they c
 	const canMonitor = vi.fn(() => false);
 
 	const cleanupA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('a:preview'),
 			onDragStart: () => ordered.push('a:start'),
@@ -393,10 +423,12 @@ it('should not publish events to monitors added during a drag if they say they c
 			onDropTargetChange: () => ordered.push('a:change'),
 			onDrop: () => ordered.push('a:drop')
 		}),
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		dropTargetForElements({ element: A })
 	);
 
 	// lifting in [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 	expect(ordered).toEqual(['a:preview', 'a:start']);
 	ordered.length = 0;

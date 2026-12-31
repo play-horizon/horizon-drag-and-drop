@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/dom';
 
 import { dropTargetForTextSelection } from '../../../../src/text-selection/drop-target-for-text-selection.ts';
 import { monitorForTextSelection } from '../../../../src/text-selection/monitor-for-text-selection.ts';
-import { type CleanupFn } from '../../../../src/types.ts';
+import type { CleanupFn } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getElements, nativeDrag, reset } from '../../harness.ts';
 
@@ -21,11 +21,14 @@ it('should notify monitors and drop targets that are mounted during a drag', () 
 	const ordered: string[] = [];
 	const [X, A] = getElements('div');
 	const [paragraph] = getElements('p');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	paragraph.textContent = 'Hello world';
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	cleanups.push(appendToBody(X, A, paragraph));
 
 	nativeDrag.startTextSelectionDrag({
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		element: paragraph
 	});
 
@@ -34,11 +37,13 @@ it('should notify monitors and drop targets that are mounted during a drag', () 
 	cleanups.push(
 		combine(
 			dropTargetForTextSelection({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				onDragEnter: () => ordered.push('A:enter'),
 				onDragLeave: () => ordered.push('A:leave')
 			}),
 			dropTargetForTextSelection({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: X,
 				onDragEnter: () => ordered.push('X:enter'),
 				onDragLeave: () => ordered.push('X:leave')
@@ -52,12 +57,14 @@ it('should notify monitors and drop targets that are mounted during a drag', () 
 
 	// complete a little movement over A
 	// now "over A" according to the system
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	nextAnimationFrame();
 
 	expect(ordered).toEqual(['A:enter', 'monitor:change']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(X);
 
 	expect(ordered).toEqual(['A:leave', 'X:enter', 'monitor:change']);

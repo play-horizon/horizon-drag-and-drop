@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import { type AllDragTypes, type CleanupFn } from '../types.ts';
+import type { AllDragTypes, CleanupFn } from '../types.ts';
 
 type Entry<TypeKey extends AllDragTypes['type']> = {
 	typeKey: TypeKey;

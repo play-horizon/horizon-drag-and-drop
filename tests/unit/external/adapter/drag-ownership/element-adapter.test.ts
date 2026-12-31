@@ -26,17 +26,22 @@ afterEach(reset);
 test('controlled internal drags should not trigger the external adapter', () => {
 	const [draggableEl, A] = getBubbleOrderedTree();
 	const [link] = getElements('a');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	link.href = '#hello';
 	const ordered: string[] = [];
 
+	// @ts-expect-error - TS18048/TS2345 - Value may be undefined.
 	A.appendChild(link);
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start')
 		}),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -44,6 +49,7 @@ test('controlled internal drags should not trigger the external adapter', () => 
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['draggable:start']);
@@ -56,17 +62,20 @@ test('a draggable adding external drag data should not cause the native adapter 
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForExternal({
 			onDragStart: () => ordered.push('monitor(external):start')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getInitialDataForExternal: () => ({ 'text/plain': 'Hello world' }),
 			onDragStart: () => ordered.push('draggable:start'),
 			onGenerateDragPreview: () => ordered.push('draggable:preview')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('target(element):start')
 		})
@@ -76,6 +85,7 @@ test('a draggable adding external drag data should not cause the native adapter 
 		bubbles: true,
 		cancelable: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(event);
 
 	// native data attached to event
@@ -101,12 +111,14 @@ test('dragging a draggable into a new window should not trigger a native drag if
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForExternal({
 			onDragStart: () => ordered.push(`monitor:start-external`),
 			onDrop: () => ordered.push(`monitor:drop-external`)
 		}),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push(`A:enter-external`),
 			onDrop: () => ordered.push(`A:drop-external`)
@@ -126,10 +138,12 @@ test('dragging a draggable into a new window should not trigger a native drag if
 		expect(ordered).toEqual(['monitor:start-external']);
 		ordered.length = 0;
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragEnter(A);
 		expect(ordered).toEqual(['A:enter-external']);
 		ordered.length = 0;
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(A);
 		expect(ordered).toEqual(['A:drop-external', 'monitor:drop-external']);
 		ordered.length = 0;
@@ -147,9 +161,11 @@ test('dragging a draggable into a new window should not trigger a native drag if
 
 		expect(ordered).toEqual([]);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragEnter(A);
 		expect(ordered).toEqual([]);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(A);
 		expect(ordered).toEqual([]);
 	}

@@ -22,17 +22,20 @@ test('scenario: [] -> drop', () => {
 	const [draggableEl] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl),
 		monitorForElements({
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDrop: () => ordered.push('draggable:drop')
 		})
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual([]);
@@ -48,17 +51,20 @@ test('scenario: [] -> cancel', () => {
 	const [draggableEl] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl),
 		monitorForElements({
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDrop: () => ordered.push('draggable:drop')
 		})
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual([]);
@@ -74,17 +80,20 @@ test('scenario: [A] -> [] -> drop', () => {
 	const [draggableEl, A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => ordered.push('monitor:start'),
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDrop: () => ordered.push('a:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrop: () => ordered.push('draggable:drop')
@@ -92,6 +101,7 @@ test('scenario: [A] -> [] -> drop', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual(['draggable:start', 'a:start', 'monitor:start']);
@@ -112,17 +122,20 @@ test('scenario: [A] -> [] -> cancel', () => {
 	const start: string[] = [];
 	const drop: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => start.push('monitor:start'),
 			onDrop: () => drop.push('monitor:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => start.push('a:start'),
 			onDrop: () => drop.push('a:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => start.push('draggable:start'),
 			onDrop: () => drop.push('draggable:drop')
@@ -130,6 +143,7 @@ test('scenario: [A] -> [] -> cancel', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(drop).toEqual([]);
@@ -149,22 +163,26 @@ test('scenario: [B, A] -> drop', () => {
 	const [draggableEl, B, A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => ordered.push('monitor:start'),
 			onDrop: () => ordered.push('monitor:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDrop: () => ordered.push('b:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDrop: () => ordered.push('a:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrop: () => ordered.push('draggable:drop')
@@ -172,12 +190,14 @@ test('scenario: [B, A] -> drop', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual(['draggable:start', 'b:start', 'a:start', 'monitor:start']);
 	ordered.length = 0;
 
 	// drop
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.drop(B);
 	expect(ordered).toEqual(['draggable:drop', 'b:drop', 'a:drop', 'monitor:drop']);
 
@@ -188,6 +208,7 @@ test('scenario: [B, A] -> cancel', () => {
 	const [draggableEl, B, A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -195,6 +216,7 @@ test('scenario: [B, A] -> cancel', () => {
 			onDropTargetChange: () => ordered.push('monitor:update')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDrop: () => ordered.push('b:drop'),
@@ -203,6 +225,7 @@ test('scenario: [B, A] -> cancel', () => {
 			onDragLeave: () => ordered.push('b:leave')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDrop: () => ordered.push('a:drop'),
@@ -211,6 +234,7 @@ test('scenario: [B, A] -> cancel', () => {
 			onDragLeave: () => ordered.push('a:leave')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrop: () => ordered.push('draggable:drop'),
@@ -219,6 +243,7 @@ test('scenario: [B, A] -> cancel', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual(['draggable:start', 'b:start', 'a:start', 'monitor:start']);
@@ -226,6 +251,7 @@ test('scenario: [B, A] -> cancel', () => {
 
 	// canceling an event while over drop targets
 	// will add an extra event to 'leave' the current drop targets
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnd(B);
 	expect(ordered).toEqual([
 		'draggable:update',
@@ -246,6 +272,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 	const [draggableEl, B, A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -253,6 +280,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 			onDropTargetChange: () => ordered.push('monitor:update')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDrop: () => ordered.push('b:drop'),
@@ -261,6 +289,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 			onDragLeave: () => ordered.push('b:leave')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDrop: () => ordered.push('a:drop'),
@@ -269,6 +298,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 			onDragLeave: () => ordered.push('a:leave')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrop: () => ordered.push('draggable:drop'),
@@ -277,6 +307,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual(['draggable:start', 'b:start', 'a:start', 'monitor:start']);
@@ -284,6 +315,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 
 	// canceling an event while over drop targets
 	// this will cause the browser to do a "dragleave" with `relatedTarget` set to null
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragLeave(B, { relatedTarget: null });
 
 	expect(ordered).toEqual([
@@ -296,6 +328,7 @@ test('scenario: [B, A] -> cancel (dragleave + dragend)', () => {
 	]);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnd(B);
 	expect(ordered).toEqual(['draggable:drop', 'monitor:drop']);
 
@@ -308,6 +341,7 @@ test('scenario: [B, A] -> cancel (dragend only)', () => {
 	const [draggableEl, B, A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForElements({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -315,6 +349,7 @@ test('scenario: [B, A] -> cancel (dragend only)', () => {
 			onDropTargetChange: () => ordered.push('monitor:update')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDragStart: () => ordered.push('b:start'),
 			onDrop: () => ordered.push('b:drop'),
@@ -323,6 +358,7 @@ test('scenario: [B, A] -> cancel (dragend only)', () => {
 			onDragLeave: () => ordered.push('b:leave')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart: () => ordered.push('a:start'),
 			onDrop: () => ordered.push('a:drop'),
@@ -331,6 +367,7 @@ test('scenario: [B, A] -> cancel (dragend only)', () => {
 			onDragLeave: () => ordered.push('a:leave')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart: () => ordered.push('draggable:start'),
 			onDrop: () => ordered.push('draggable:drop'),
@@ -339,12 +376,14 @@ test('scenario: [B, A] -> cancel (dragend only)', () => {
 	);
 
 	// lift
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl);
 	nextAnimationFrame();
 	expect(ordered).toEqual(['draggable:start', 'b:start', 'a:start', 'monitor:start']);
 	ordered.length = 0;
 
 	// note: no 'dragleave' being fired
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnd(B);
 
 	expect(ordered).toEqual([

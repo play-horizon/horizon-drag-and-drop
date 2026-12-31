@@ -35,8 +35,10 @@ it('should work with explicit cancels', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -48,11 +50,13 @@ it('should work with explicit cancels', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	const dragEnd = cancel(draggableEl);
 
 	expect(ordered).toEqual(['drop']);
@@ -67,8 +71,10 @@ it('should accept drops, even when over no drop targets', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl, sibling),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -80,6 +86,7 @@ it('should accept drops, even when over no drop targets', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -91,6 +98,7 @@ it('should accept drops, even when over no drop targets', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -100,11 +108,13 @@ it('should accept drops, even when over no drop targets', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
 	}
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	const event = drop(draggableEl);
 
 	expect(ordered).toEqual(['drop']);
@@ -120,8 +130,10 @@ it('should opt out of "drop" even if .stop() is called in `onDrop()`', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl, sibling),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -135,6 +147,7 @@ it('should opt out of "drop" even if .stop() is called in `onDrop()`', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -142,6 +155,7 @@ it('should opt out of "drop" even if .stop() is called in `onDrop()`', () => {
 
 	const event = new DragEvent('drop', { cancelable: true, bubbles: true });
 	window.event = event;
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	draggableEl.dispatchEvent(event);
 	window.event = undefined;
 
@@ -156,8 +170,10 @@ it('should not override the drop effect of a drop target', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragStart() {
 				ordered.push('draggable:start');
@@ -168,6 +184,7 @@ it('should not override the drop effect of a drop target', () => {
 			}
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getDropEffect: () => 'link',
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -175,10 +192,12 @@ it('should not override the drop effect of a drop target', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(A);
 	expect(ordered).toEqual(['draggable:start', 'dropTarget:start']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	const event = drop(A);
 	expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);
 
@@ -194,8 +213,10 @@ it('should only apply to a single drag operation', () => {
 	let isEnabled: boolean = true;
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl, sibling),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -209,6 +230,7 @@ it('should only apply to a single drag operation', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -220,6 +242,7 @@ it('should only apply to a single drag operation', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -229,12 +252,14 @@ it('should only apply to a single drag operation', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
 	}
 
 	{
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		const event = drop(draggableEl);
 		expect(ordered).toEqual(['drop']);
 		expect(event.dataTransfer?.dropEffect).toEqual('none');
@@ -245,6 +270,7 @@ it('should only apply to a single drag operation', () => {
 	// doing another drag
 	isEnabled = false;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -256,6 +282,7 @@ it('should only apply to a single drag operation', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
@@ -265,6 +292,7 @@ it('should only apply to a single drag operation', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
@@ -273,6 +301,7 @@ it('should only apply to a single drag operation', () => {
 	// a "drop" event won't fire
 	{
 		const event = new DragEvent('dragend', options);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		draggableEl.dispatchEvent(event);
 
 		expect(ordered).toEqual(['drop']);
@@ -287,8 +316,10 @@ it('should be able to be disabled and enabled during a drag', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl, siblingA, siblingB),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -300,6 +331,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -311,6 +343,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingA.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -320,6 +353,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingA.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -332,6 +366,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingB.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
@@ -341,6 +376,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingB.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
@@ -353,6 +389,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingA.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -362,6 +399,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		siblingA.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -369,6 +407,7 @@ it('should be able to be disabled and enabled during a drag', () => {
 
 	{
 		const event = new DragEvent('dragend', options);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		draggableEl.dispatchEvent(event);
 
 		expect(ordered).toEqual(['drop']);
@@ -384,8 +423,10 @@ it('should stop not block a future drag operation if a drag operation was aborte
 	let isEnabled: boolean = true;
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl, sibling),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onDragStart() {
 				ordered.push('start');
@@ -399,6 +440,7 @@ it('should stop not block a future drag operation if a drag operation was aborte
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -410,6 +452,7 @@ it('should stop not block a future drag operation if a drag operation was aborte
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -419,6 +462,7 @@ it('should stop not block a future drag operation if a drag operation was aborte
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(true);
 		expect(event.dataTransfer?.dropEffect).toBe('move');
@@ -432,6 +476,7 @@ it('should stop not block a future drag operation if a drag operation was aborte
 	// doing another drag
 	isEnabled = false;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	expect(ordered).toEqual(['start']);
@@ -443,6 +488,7 @@ it('should stop not block a future drag operation if a drag operation was aborte
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
@@ -452,12 +498,14 @@ it('should stop not block a future drag operation if a drag operation was aborte
 			cancelable: true,
 			bubbles: true
 		});
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		sibling.dispatchEvent(event);
 		expect(event.defaultPrevented).toBe(false);
 		expect(event.dataTransfer?.dropEffect).toBe('none');
 	}
 
 	// a "drop" event won't fire
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnd(draggableEl);
 
 	expect(ordered).toEqual(['drop']);

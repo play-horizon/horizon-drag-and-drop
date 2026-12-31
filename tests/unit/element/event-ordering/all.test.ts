@@ -23,8 +23,10 @@ it('should execute callbacks in response to native events', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -33,6 +35,7 @@ it('should execute callbacks in response to native events', () => {
 			onDropTargetChange: () => ordered.push('draggable:change')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -54,6 +57,7 @@ it('should execute callbacks in response to native events', () => {
 	expect(ordered).toEqual([]);
 
 	// starting a lift, this will trigger the previews to be generated
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(A);
 
 	expect(ordered).toEqual(['draggable:preview', 'dropTarget:preview', 'monitor:preview']);
@@ -75,6 +79,7 @@ it('should execute callbacks in response to native events', () => {
 	ordered.length = 0;
 
 	// [] -> [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual([
 		'draggable:change',
@@ -85,6 +90,7 @@ it('should execute callbacks in response to native events', () => {
 	ordered.length = 0;
 
 	// [A] -> [A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, { clientX: 10 });
 	// no updates yet (need to wait for the next animation frame)
 	expect(ordered).toEqual([]);
@@ -94,6 +100,7 @@ it('should execute callbacks in response to native events', () => {
 	ordered.length = 0;
 
 	// drop
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.drop(A);
 	expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop', 'monitor:drop']);
 

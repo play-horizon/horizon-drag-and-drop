@@ -55,9 +55,12 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	);
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl),
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -66,6 +69,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 			onDrop: () => ordered.push('draggable:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('A:preview'),
 			onDragStart: () => ordered.push('A:start'),
@@ -77,6 +81,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	// we are not manually stopping any start events, this test is testing what happens after a drag starts
@@ -84,6 +89,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	ordered.length = 0;
 
 	// [] -> [A] with a dragEnter
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual(['draggable:change', 'A:change', 'A:enter', 'dragenter:stopped']);
 	ordered.length = 0;
@@ -94,6 +100,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	ordered.length = 0;
 
 	// dragging over A
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	expect(ordered).toEqual(['dragover:stopped']);
 	ordered.length = 0;
@@ -103,6 +110,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	ordered.length = 0;
 
 	// Dropping on A
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.drop(A);
 	expect(ordered).toEqual(['draggable:drop', 'A:drop', 'drop:stopped']);
 	ordered.length = 0;
@@ -155,9 +163,12 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	);
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(draggableEl),
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -166,6 +177,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 			onDrop: () => ordered.push('draggable:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onGenerateDragPreview: () => ordered.push('A:preview'),
 			onDragStart: () => ordered.push('A:start'),
@@ -177,6 +189,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.lift(draggableEl);
 
 	// we are not manually stopping any start events, this test is testing what happens after a drag starts
@@ -184,6 +197,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	ordered.length = 0;
 
 	// [] -> [A] with a dragEnter
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual(['draggable:change', 'A:change', 'A:enter', 'dragenter:stopped']);
 	ordered.length = 0;
@@ -194,6 +208,7 @@ test('stopping events in the bubble phase during a drag should not impact us [ca
 	ordered.length = 0;
 
 	// dragging over A
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 	expect(ordered).toEqual(['dragover:stopped']);
 	ordered.length = 0;

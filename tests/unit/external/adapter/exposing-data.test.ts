@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
-import { type ExternalDragPayload, type NativeMediaType } from '../../../../src/types.ts';
+import type { ExternalDragPayload, NativeMediaType } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { getFiles } from '../../../../src/external/get-files.ts';
 import { getHTML } from '../../../../src/external/get-html.ts';
@@ -67,8 +67,10 @@ test('data should only be exposed during a successful drop', () => {
 	const payloads: ExternalDragPayload[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -133,6 +135,7 @@ test('data should only be exposed during a successful drop', () => {
 
 		// validating setup by ensuring that native event is setup correctly
 		expect(sort(event.dataTransfer?.types ?? [])).toEqual(nativeMediaTypes);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		A.dispatchEvent(event);
 
 		expect(ordered).toEqual(['change:external']);
@@ -161,6 +164,7 @@ test('data should only be exposed during a successful drop', () => {
 
 		// validating setup by ensuring that native event is setup correctly
 		expect(sort(event.dataTransfer?.types ?? [])).toEqual(nativeMediaTypes);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		A.dispatchEvent(event);
 
 		// drag events are throttled in an animation frame
@@ -194,6 +198,7 @@ test('data should only be exposed during a successful drop', () => {
 
 		// validating setup by ensuring that native event is setup correctly
 		expect(sort(event.dataTransfer?.types ?? [])).toEqual(nativeMediaTypes);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		A.dispatchEvent(event);
 
 		expect(ordered).toEqual(['drop:external']);
@@ -233,8 +238,10 @@ test('data should not be exposed during a cancel', () => {
 	const payloads: ExternalDragPayload[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDragEnter: () => ordered.push('dropTarget:enter'),
 			onDragLeave: () => ordered.push('dropTarget:leave')
@@ -301,6 +308,7 @@ test('data should not be exposed during a cancel', () => {
 
 		// validating setup by ensuring that native event is setup correctly
 		expect(sort(event.dataTransfer?.types ?? [])).toEqual(nativeMediaTypes);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		A.dispatchEvent(event);
 
 		expect(ordered).toEqual(['dropTarget:enter', 'change:external']);
@@ -330,6 +338,7 @@ test('data should not be exposed during a cancel', () => {
 
 		// validating setup by ensuring that native event is setup correctly
 		expect(sort(event.dataTransfer?.types ?? [])).toEqual(nativeMediaTypes);
+		// @ts-expect-error - TS18048 - Value may be undefined.
 		A.dispatchEvent(event);
 
 		expect(ordered).toEqual([
@@ -376,7 +385,9 @@ test('data should not be exposed if a "drop" event occurs due to an unmanaged dr
 	const payloads: ExternalDragPayload[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		bindAll(A, [
 			{
 				type: 'dragover',
@@ -410,6 +421,7 @@ test('data should not be exposed if a "drop" event occurs due to an unmanaged dr
 	expect(ordered).toEqual(['start:external']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A);
 	expect(ordered).toEqual(['unmanaged:enter']);
 

@@ -19,8 +19,10 @@ it('should set "copy" as the default drop effect', () => {
 	const [A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A
 		}),
 		monitorForExternal({
@@ -46,6 +48,7 @@ it('should set "copy" as the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(enterEvent);
 	// using the default drop effect
 	expect(enterEvent.dataTransfer?.dropEffect).toEqual('copy');
@@ -55,6 +58,7 @@ it('should set "copy" as the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(dragOverEvent);
 	// using the default drop effect
 	expect(dragOverEvent.dataTransfer?.dropEffect).toEqual('copy');
@@ -64,6 +68,7 @@ it('should set "copy" as the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(dropEvent);
 	// using the default drop effect
 	expect(dropEvent.dataTransfer?.dropEffect).toEqual('copy');
@@ -75,8 +80,10 @@ it('should allow overriding of the default drop effect', () => {
 	const [A] = getBubbleOrderedTree();
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getDropEffect: () => 'link'
 		}),
@@ -105,6 +112,7 @@ it('should allow overriding of the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(enterEvent);
 	// using the provided drop effect
 	expect(enterEvent.dataTransfer?.dropEffect).toEqual('link');
@@ -114,6 +122,7 @@ it('should allow overriding of the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(dragOverEvent);
 	// using the provided drop effect
 	expect(dragOverEvent.dataTransfer?.dropEffect).toEqual('link');
@@ -123,6 +132,7 @@ it('should allow overriding of the default drop effect', () => {
 		cancelable: true,
 		bubbles: true
 	});
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.dispatchEvent(dropEvent);
 	// using the provided drop effect
 	expect(dropEvent.dataTransfer?.dropEffect).toEqual('link');

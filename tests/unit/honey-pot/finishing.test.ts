@@ -57,19 +57,25 @@ items.forEach((item) => {
 		const [element] = getElements('div');
 		const ordered: string[] = [];
 		const cleanup = combine(
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			appendToBody(element),
 			draggable({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element,
 				onGenerateDragPreview: () => ordered.push('preview'),
 				onDragStart: () => ordered.push('start')
 			}),
 			dropTargetForElements({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element
 			})
 		);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 10, clientY: 10 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 16, clientY: 16 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element, { clientX: 10, clientY: 10 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -82,10 +88,12 @@ items.forEach((item) => {
 		expect(findHoneyPot()).toBeTruthy();
 
 		// honey pot still around after the drop
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(element, { clientX: 10, clientY: 10 });
 		expect(findHoneyPot()).toBeTruthy();
 
 		// honey pot cleared after user engages with the page
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		item.fireEvent(element);
 		expect(findHoneyPot()).toBeFalsy();
 
@@ -98,19 +106,25 @@ items.forEach((item) => {
 		const [element] = getElements('div');
 		const ordered: string[] = [];
 		const cleanup = combine(
+			// @ts-expect-error - TS2345 - Value may be undefined.
 			appendToBody(element),
 			draggable({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element,
 				onGenerateDragPreview: () => ordered.push('preview'),
 				onDragStart: () => ordered.push('start')
 			}),
 			dropTargetForElements({
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element
 			})
 		);
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 10, clientY: 10 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 16, clientY: 16 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element, { clientX: 10, clientY: 10 });
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -127,6 +141,7 @@ items.forEach((item) => {
 		expect(findHoneyPot()).toBeTruthy();
 
 		// honey pot cleared after user engages with the page
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		item.fireEvent(element);
 		expect(findHoneyPot()).toBeFalsy();
 
@@ -138,8 +153,10 @@ test('honey pot removed after post drop engagement (success) [dropped on honey p
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -147,6 +164,7 @@ test('honey pot removed after post drop engagement (success) [dropped on honey p
 			onDrop: () => ordered.push('draggable:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -156,8 +174,11 @@ test('honey pot removed after post drop engagement (success) [dropped on honey p
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.down(element, { clientX: 10, clientY: 10 });
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.move(element, { clientX: 16, clientY: 16 });
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(element, { clientX: 10, clientY: 10 });
 
 	expect(findHoneyPot()).toBeFalsy();
@@ -171,11 +192,13 @@ test('honey pot removed after post drop engagement (success) [dropped on honey p
 	expect(findHoneyPot()).toBeTruthy();
 
 	// some random location
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(element, { clientX: 20, clientY: 20 });
 	expect(findHoneyPot()).toBeTruthy();
 
 	// Finishing over the top of the honey pot.
 	// This will remove the honey pot as we are on the top of it
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.drop(element, { clientX: 16, clientY: 16 });
 
 	expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);
@@ -184,6 +207,7 @@ test('honey pot removed after post drop engagement (success) [dropped on honey p
 	expect(findHoneyPot()).toBeFalsy();
 
 	// checking we don't error on next event
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.down(element);
 	expect(findHoneyPot()).toBeFalsy();
 
@@ -194,8 +218,10 @@ test('honey pot removed after post drop engagement (cancel) [dropped on honey po
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -203,6 +229,7 @@ test('honey pot removed after post drop engagement (cancel) [dropped on honey po
 			onDrop: () => ordered.push('draggable:drop')
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -212,8 +239,11 @@ test('honey pot removed after post drop engagement (cancel) [dropped on honey po
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.down(element, { clientX: 10, clientY: 10 });
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.move(element, { clientX: 16, clientY: 16 });
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(element, { clientX: 10, clientY: 10 });
 
 	expect(findHoneyPot()).toBeFalsy();
@@ -236,6 +266,7 @@ test('honey pot removed after post drop engagement (cancel) [dropped on honey po
 	expect(findHoneyPot()).toBeFalsy();
 
 	// checking we don't error on next event
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	firePointer.down(element);
 	expect(findHoneyPot()).toBeFalsy();
 

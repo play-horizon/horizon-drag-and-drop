@@ -19,6 +19,7 @@ test('nested drop targets should be supported', () => {
 	const ordered: string[] = [];
 
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		monitorForExternal({
 			onDragStart: () => ordered.push('monitor:start'),
@@ -26,6 +27,7 @@ test('nested drop targets should be supported', () => {
 			onDrag: () => ordered.push('monitor:drag')
 		}),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			onDropTargetChange: () => ordered.push('a:change'),
 			onDragEnter: () => ordered.push('a:enter'),
@@ -33,6 +35,7 @@ test('nested drop targets should be supported', () => {
 			onDrag: () => ordered.push('a:drag')
 		}),
 		dropTargetForExternal({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			onDropTargetChange: () => ordered.push('b:change'),
 			onDragEnter: () => ordered.push('b:enter'),
@@ -48,11 +51,13 @@ test('nested drop targets should be supported', () => {
 	expect(ordered).toEqual(['monitor:start']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(B);
 
 	expect(ordered).toEqual(['b:change', 'b:enter', 'a:change', 'a:enter', 'monitor:change']);
 	ordered.length = 0;
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A);
 
 	expect(ordered).toEqual(['b:change', 'b:leave', 'a:change', 'monitor:change']);

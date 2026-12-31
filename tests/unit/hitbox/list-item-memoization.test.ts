@@ -18,6 +18,7 @@ const rect = getRect({
 });
 
 const [element] = getElements();
+// @ts-expect-error - TS18048 - 'element' is possibly 'undefined'.
 element.getBoundingClientRect = () => rect;
 
 const centerX = between(rect.left, rect.right);
@@ -33,6 +34,7 @@ it('should return the same instruction reference when the instruction has not ch
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -49,6 +51,7 @@ it('should return the same instruction reference when the instruction has not ch
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				// still in the top zone
 				input: getDefaultInput({
@@ -69,6 +72,7 @@ it('should return the same instruction reference when the instruction has not ch
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				// still in the top zone
 				input: getDefaultInput({
@@ -90,6 +94,7 @@ it('should return a new instruction the result instruction changes', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -113,6 +118,7 @@ it('should return a new instruction the result instruction changes', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -147,6 +153,7 @@ it('should memoize blocked instructions', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -163,6 +170,7 @@ it('should memoize blocked instructions', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				// still in the top zone
 				input: getDefaultInput({
@@ -182,6 +190,7 @@ it('should memoize blocked instructions', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				// still in the top zone
 				input: getDefaultInput({
@@ -203,6 +212,7 @@ it('should return a new instruction when an operation becomes blocked', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -226,6 +236,7 @@ it('should return a new instruction when an operation becomes blocked', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: getDefaultInput({
 					clientX: centerX,
@@ -257,6 +268,7 @@ it('should return a new instruction if the axis changes', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: topLeft,
 				axis: 'vertical',
@@ -278,6 +290,7 @@ it('should return a new instruction if the axis changes', () => {
 		attachInstruction(
 			{},
 			{
+				// @ts-expect-error - TS2322 - Type 'Element | undefined' is not assignable to type 'Element'.
 				element,
 				input: topLeft,
 				axis: 'horizontal',

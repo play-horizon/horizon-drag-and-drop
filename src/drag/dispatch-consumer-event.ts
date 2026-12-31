@@ -8,8 +8,71 @@ import type { AllDragTypes, DragLocation, DragLocationHistory, EventPayloadMap }
 import { getWindowOfLocation } from './drag-windows.ts';
 import { makeFrameTask } from './frame-task.ts';
 
+<<<<<<< ours
 const dragStart = makeFrameTask();
 const drag = makeFrameTask();
+||||||| the original before
+import {
+	type AllDragTypes,
+	type DragLocation,
+	type DragLocationHistory,
+	type EventPayloadMap
+} from '../types.ts';
+
+const scheduleOnDrag = rafSchd((fn: () => void) => fn());
+
+const dragStart = (() => {
+	let scheduled: { frameId: number; fn: () => void } | null = null;
+
+	function schedule(fn: () => void) {
+		const frameId = requestAnimationFrame(() => {
+			scheduled = null;
+			fn();
+		});
+		scheduled = {
+			frameId: frameId,
+			fn
+		};
+	}
+	function flush() {
+		if (scheduled) {
+			cancelAnimationFrame(scheduled.frameId);
+			scheduled.fn();
+			scheduled = null;
+		}
+	}
+
+	return { schedule, flush };
+})();
+=======
+import type { AllDragTypes, DragLocation, DragLocationHistory, EventPayloadMap } from '../types.ts';
+
+const scheduleOnDrag = rafSchd((fn: () => void) => fn());
+
+const dragStart = (() => {
+	let scheduled: { frameId: number; fn: () => void } | null = null;
+
+	function schedule(fn: () => void) {
+		const frameId = requestAnimationFrame(() => {
+			scheduled = null;
+			fn();
+		});
+		scheduled = {
+			frameId: frameId,
+			fn
+		};
+	}
+	function flush() {
+		if (scheduled) {
+			cancelAnimationFrame(scheduled.frameId);
+			scheduled.fn();
+			scheduled = null;
+		}
+	}
+
+	return { schedule, flush };
+})();
+>>>>>>> the original at 9f7dc9f
 
 export function makeDispatch<DragType extends AllDragTypes>({
 	source,

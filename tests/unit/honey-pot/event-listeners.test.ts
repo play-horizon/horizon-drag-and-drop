@@ -45,8 +45,10 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -55,6 +57,7 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -83,7 +86,9 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 	for (let i = 0; i < 5; i++) {
 		clearMocks();
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 1 + i, clientY: 1 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 2 + i, clientY: 2 });
 
 		// no more event listeners added yet
@@ -92,6 +97,7 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 
 		// once the drag starts, a whole lot of listeners
 		// will be added, including the honey pot one
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element);
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -106,6 +112,7 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 		ordered.length = 0;
 
 		// not dropping on the honey pot element so we keep it around
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(element, { clientX: 4 + i, clientY: 4 });
 
 		expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);
@@ -115,6 +122,7 @@ it('should cleanup event listeners when finished [not dropping on honey pot]', (
 		expect(findHoneyPot()).toBeTruthy();
 
 		// clear the honey pot
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element);
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -136,8 +144,10 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -146,6 +156,7 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),
@@ -172,7 +183,9 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 	for (let i = 0; i < 5; i++) {
 		clearMocks();
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.down(element, { clientX: 1 + i, clientY: 1 });
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element, { clientX: 2 + i, clientY: 2 });
 
 		// no more event listeners added yet
@@ -181,6 +194,7 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 
 		// once the drag starts, a whole lot of listeners
 		// will be added, including the honey pot one
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.dragStart(element);
 
 		expect(findHoneyPot()).toBeFalsy();
@@ -195,6 +209,7 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 		ordered.length = 0;
 
 		// dropping on the honey pot
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		fireEvent.drop(element, { clientX: 2 + i, clientY: 2 });
 
 		expect(ordered).toEqual(['draggable:drop', 'dropTarget:drop']);
@@ -216,6 +231,7 @@ it('should cleanup event listeners when finished [dropping on honey pot]', () =>
 
 		clearMocks();
 
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		firePointer.move(element);
 
 		expect(windowAddEventListener).not.toHaveBeenCalled();
@@ -231,8 +247,10 @@ it('should remove all event listeners when adapter is unmounted', () => {
 	const [element] = getElements('div');
 	const ordered: string[] = [];
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(element),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('dropTarget:preview'),
 			onDragStart: () => ordered.push('dropTarget:start'),
@@ -241,6 +259,7 @@ it('should remove all event listeners when adapter is unmounted', () => {
 			onDrop: () => ordered.push('dropTarget:drop')
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element,
 			onGenerateDragPreview: () => ordered.push('draggable:preview'),
 			onDragStart: () => ordered.push('draggable:start'),

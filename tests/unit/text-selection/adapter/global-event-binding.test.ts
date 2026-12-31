@@ -49,8 +49,10 @@ it('should not add more event listeners when drop targets and monitors are added
 	expect(windowAddEventListener).toHaveBeenCalledTimes(mountWindowEventListenerCount);
 
 	const [paragraph] = getElements('p');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	paragraph.textContent = 'Hello world';
 	const unbind = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(paragraph),
 		dropTargetForTextSelection({
 			element: paragraph
@@ -71,8 +73,10 @@ it('should not remove initiating event listener when an only drop target is remo
 	expect(removeWindowEventListener).not.toHaveBeenCalled();
 
 	const [paragraph] = getElements('p');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	paragraph.textContent = 'Hello world';
 	const unbindA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(paragraph),
 		dropTargetForTextSelection({
 			element: paragraph
@@ -100,8 +104,10 @@ it('should bind event listeners needed for the drag only while dragging', async 
 	expect(removeWindowEventListener).not.toHaveBeenCalled();
 
 	const [paragraph] = getElements('p');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	paragraph.textContent = 'Hello world';
 	const unbindA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(paragraph),
 		dropTargetForTextSelection({
 			element: paragraph
@@ -117,6 +123,7 @@ it('should bind event listeners needed for the drag only while dragging', async 
 
 	// let's start a drag
 	nativeDrag.startTextSelectionDrag({
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		element: paragraph
 	});
 	expect(ordered).toEqual(['start']);
@@ -167,8 +174,10 @@ it('should keep dragging event listeners bound even if only drop target is remov
 	expect(removeWindowEventListener).not.toHaveBeenCalled();
 
 	const [paragraph] = getElements('p');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	paragraph.textContent = 'Hello world';
 	const unbindA = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(paragraph),
 		dropTargetForTextSelection({
 			element: paragraph,
@@ -185,6 +194,7 @@ it('should keep dragging event listeners bound even if only drop target is remov
 
 	// let's start a drag
 	nativeDrag.startTextSelectionDrag({
+		// @ts-expect-error - TS2322 - Value may be undefined.
 		element: paragraph
 	});
 	expect(ordered).toEqual(['monitor:start']);

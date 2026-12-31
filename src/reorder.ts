@@ -26,8 +26,17 @@ export function reorder<Value>({
 	}
 
 	const result = Array.from(list);
+<<<<<<< ours
 	const removed = result.splice(startIndex, 1);
 	result.splice(finishIndex, 0, ...removed);
+||||||| the original before
+	const [removed] = result.splice(startIndex, 1);
+	result.splice(finishIndex, 0, removed);
+=======
+	const [removed] = result.splice(startIndex, 1);
+	// @ts-expect-error - TS2345 - Value may be undefined.
+	result.splice(finishIndex, 0, removed);
+>>>>>>> the original at 9f7dc9f
 
 	return result;
 }

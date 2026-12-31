@@ -14,7 +14,7 @@ import {
 	type ElementEventPayloadMap,
 	monitorForElements
 } from '../../../../src/element/adapter.ts';
-import { type DragLocation, type Input } from '../../../../src/types.ts';
+import type { DragLocation, Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,
@@ -53,8 +53,10 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getData,
 			onGenerateDragPreview: dropTargetOnGenerateDragPreview,
@@ -71,6 +73,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			onDrop: monitorOnDrop
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialData,
 			onGenerateDragPreview: draggableOnGenerateDragPreview,
@@ -81,12 +84,14 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	const initial: DragLocation = {
 		input: firstInput,
 		dropTargets: [
 			{
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				data: dropTargetData,
 				isActiveDueToStickiness: false,
@@ -107,6 +112,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			},
 			nativeSetDragImage: expect.any(Function)
@@ -133,6 +139,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -148,6 +155,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 		...firstInput,
 		pageX: 10
 	};
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, secondInput);
 	// not called until the next frame
 	expect(draggableOnDrag).not.toHaveBeenCalled();
@@ -170,6 +178,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -205,6 +214,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -221,7 +231,14 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 	}
 
 	// "dragleave" will fire after "dragenter"
+<<<<<<< ours
 	// this won't result in any of the library's events being called
+||||||| the original before
+	// this won't result in any pragmatic-dnd events being called
+=======
+	// this won't result in any pragmatic-dnd events being called
+	// @ts-expect-error - TS2345 - Value may be undefined.
+>>>>>>> the original at 9f7dc9f
 	fireEvent.dragLeave(draggableEl);
 	expect(draggableOnDropTargetChange).toHaveBeenCalledTimes(1);
 	expect(dropTargetOnDropTargetChange).toHaveBeenCalledTimes(1);
@@ -250,6 +267,7 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -282,7 +300,9 @@ test('scenario: [A] -> [A] -> [] -> cancel', () => {
 
 test('scenario: [A] -> [A] -> cancel', () => {
 	const [draggableEl, A] = getBubbleOrderedTree();
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	draggableEl.setAttribute('data-draggable-el', 'true');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.setAttribute('data-drop-target', 'true');
 	const monitorOnGenerateDragPreview = vi.fn();
 	const monitorOnDragStart = vi.fn();
@@ -309,8 +329,10 @@ test('scenario: [A] -> [A] -> cancel', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getData,
 			onGenerateDragPreview: dropTargetOnGenerateDragPreview,
@@ -327,6 +349,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			onDrop: monitorOnDrop
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialData,
 			onGenerateDragPreview: draggableOnGenerateDragPreview,
@@ -337,12 +360,14 @@ test('scenario: [A] -> [A] -> cancel', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	const initial: DragLocation = {
 		input: firstInput,
 		dropTargets: [
 			{
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				data: dropTargetData,
 				isActiveDueToStickiness: false,
@@ -363,6 +388,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			},
 			nativeSetDragImage: expect.any(Function)
@@ -389,6 +415,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -405,6 +432,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 		...firstInput,
 		pageX: 10
 	};
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, secondInput);
 	// not called until the next frame
 	expect(draggableOnDrag).not.toHaveBeenCalled();
@@ -427,6 +455,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -464,6 +493,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -494,6 +524,7 @@ test('scenario: [A] -> [A] -> cancel', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -526,7 +557,9 @@ test('scenario: [A] -> [A] -> cancel', () => {
 
 test('scenario: [B, A] -> [A] -> drop', () => {
 	const [draggableEl, B, A] = getBubbleOrderedTree();
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	draggableEl.setAttribute('data-draggable-el', 'true');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.setAttribute('data-drop-target', 'true');
 	const monitorOnGenerateDragPreview = vi.fn();
 	const monitorOnDragStart = vi.fn();
@@ -558,8 +591,10 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getData: () => AData,
 			onGenerateDragPreview: AOnGenerateDragPreview,
@@ -569,6 +604,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			onDrop: AOnDrop
 		}),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: B,
 			getData: () => BData,
 			onGenerateDragPreview: BOnGenerateDragPreview,
@@ -585,6 +621,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			onDrop: monitorOnDrop
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialData,
 			onGenerateDragPreview: draggableOnGenerateDragPreview,
@@ -596,18 +633,21 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 	);
 
 	// Lifting in [B, A]
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	const initial: DragLocation = {
 		input: firstInput,
 		dropTargets: [
 			{
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: B,
 				data: BData,
 				isActiveDueToStickiness: false,
 				dropEffect: 'move'
 			},
 			{
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				data: AData,
 				isActiveDueToStickiness: false,
@@ -628,6 +668,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			},
 			nativeSetDragImage: expect.any(Function)
@@ -659,6 +700,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -679,6 +721,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 		...firstInput,
 		pageX: 10
 	};
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragEnter(A, secondInput);
 	{
 		const expected: ElementEventPayloadMap['onDropTargetChange'] = {
@@ -689,6 +732,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 				},
 				current: {
 					// now only over A
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					dropTargets: [initial.dropTargets[1]],
 					input: secondInput
 				}
@@ -696,6 +740,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -717,6 +762,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 		pageX: 11
 	};
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.drop(A, thirdInput);
 
 	{
@@ -726,10 +772,12 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 				// Previous points to our last `onDropTargetChange`
 				previous: {
 					// [A]
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					dropTargets: [initial.dropTargets[1]]
 				},
 				current: {
 					// [A]
+					// @ts-expect-error - TS2322 - Value may be undefined.
 					dropTargets: [initial.dropTargets[1]],
 					// input recaptured in "drop"
 					input: thirdInput
@@ -738,6 +786,7 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -780,7 +829,9 @@ test('scenario: [B, A] -> [A] -> drop', () => {
 
 test('scenario: [A] -> [A] -> drop', () => {
 	const [draggableEl, A] = getBubbleOrderedTree();
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	draggableEl.setAttribute('data-draggable-el', 'true');
+	// @ts-expect-error - TS18048 - Value may be undefined.
 	A.setAttribute('data-drop-target', 'true');
 	const monitorOnGenerateDragPreview = vi.fn();
 	const monitorOnDragStart = vi.fn();
@@ -807,8 +858,10 @@ test('scenario: [A] -> [A] -> drop', () => {
 		pageX: 5
 	};
 	const cleanup = combine(
+		// @ts-expect-error - TS2345 - Value may be undefined.
 		appendToBody(A),
 		dropTargetForElements({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: A,
 			getData,
 			onGenerateDragPreview: dropTargetOnGenerateDragPreview,
@@ -825,6 +878,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 			onDrop: monitorOnDrop
 		}),
 		draggable({
+			// @ts-expect-error - TS2322 - Value may be undefined.
 			element: draggableEl,
 			getInitialData,
 			onGenerateDragPreview: draggableOnGenerateDragPreview,
@@ -835,12 +889,14 @@ test('scenario: [A] -> [A] -> drop', () => {
 		})
 	);
 
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragStart(draggableEl, firstInput);
 
 	const initial: DragLocation = {
 		input: firstInput,
 		dropTargets: [
 			{
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: A,
 				data: dropTargetData,
 				isActiveDueToStickiness: false,
@@ -861,6 +917,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			},
 			nativeSetDragImage: expect.any(Function)
@@ -887,6 +944,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -903,6 +961,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 		...firstInput,
 		pageX: 10
 	};
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	fireEvent.dragOver(A, secondInput);
 	// not called until the next frame
 	expect(draggableOnDrag).not.toHaveBeenCalled();
@@ -925,6 +984,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
@@ -942,6 +1002,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 	};
 
 	// [A] -> drop
+	// @ts-expect-error - TS2345 - Value may be undefined.
 	userEvent.drop(A, thirdInput);
 
 	{
@@ -959,6 +1020,7 @@ test('scenario: [A] -> [A] -> drop', () => {
 			source: {
 				data: draggableData,
 				dragHandle: null,
+				// @ts-expect-error - TS2322 - Value may be undefined.
 				element: draggableEl
 			}
 		};
