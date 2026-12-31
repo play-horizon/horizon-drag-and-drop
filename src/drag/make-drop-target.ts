@@ -123,10 +123,14 @@ export function makeDropTarget<DragType extends AllDragTypes>({
 
 		const args: DropTargetArgs<DragType> | undefined = registry.get(closest);
 
-		// error: something had a dropTargetSelector but we could not
-		// find a match. For now, failing silently
+		// not one of ours: a copy of a drop target, or one of another copy of this library
 		if (args == null) {
-			return result;
+			return getActualDropTargets({
+				source,
+				target: closest.parentElement,
+				input,
+				result
+			});
 		}
 
 		const feedback: DropTargetGetFeedbackArgs<DragType> = {
