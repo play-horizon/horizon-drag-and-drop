@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type { CleanupFn } from '../types.ts';
+import { type CleanupFn } from '../types.ts';
 import { adapter } from './adapter.ts';
 import type { StripEventsForDropTargets } from './events.ts';
 

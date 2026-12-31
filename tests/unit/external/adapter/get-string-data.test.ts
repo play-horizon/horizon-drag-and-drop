@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
 import { elementAdapterNativeDataKey } from '../../../../src/element/native-data-key.ts';
-import type { ExternalEventBasePayload } from '../../../../src/external/events.ts';
+import { type ExternalEventBasePayload } from '../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getBubbleOrderedTree, nativeDrag, reset } from '../../harness.ts';

@@ -4,16 +4,16 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type {
-	AllDragTypes,
-	CleanupFn,
-	DropTargetAllowedDropEffect,
-	DropTargetAPI,
-	DropTargetArgs,
-	DropTargetGetFeedbackArgs,
-	DropTargetRecord,
-	EventPayloadMap,
-	Input
+import {
+	type AllDragTypes,
+	type CleanupFn,
+	type DropTargetAllowedDropEffect,
+	type DropTargetAPI,
+	type DropTargetArgs,
+	type DropTargetGetFeedbackArgs,
+	type DropTargetRecord,
+	type EventPayloadMap,
+	type Input
 } from '../types.ts';
 import { combine } from '../combine.ts';
 import { once } from '../once.ts';

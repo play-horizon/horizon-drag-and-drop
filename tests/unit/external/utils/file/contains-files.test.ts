@@ -8,7 +8,7 @@ import { afterEach, expect, test } from 'vitest';
 import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../../src/external/drop-target-for-external.ts';
-import type { ExternalEventBasePayload } from '../../../../../src/external/events.ts';
+import { type ExternalEventBasePayload } from '../../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../../src/combine.ts';
 import { containsFiles } from '../../../../../src/external/contains-files.ts';

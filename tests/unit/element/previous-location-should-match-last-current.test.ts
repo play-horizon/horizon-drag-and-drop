@@ -15,7 +15,7 @@ import {
 	type ElementEventPayloadMap,
 	monitorForElements
 } from '../../../src/element/adapter.ts';
-import type { DragLocationHistory, DropTargetRecord } from '../../../src/types.ts';
+import { type DragLocationHistory, type DropTargetRecord } from '../../../src/types.ts';
 import { combine } from '../../../src/combine.ts';
 import { appendToBody, getBubbleOrderedTree, getDefaultInput, reset } from '../harness.ts';
 

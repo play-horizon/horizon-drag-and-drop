@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type { ContainsSource, PredicateFn } from './source.ts';
+import { type ContainsSource, type PredicateFn } from './source.ts';
 
 /**
  * Will return `true` when any native predicate function returns `true`.

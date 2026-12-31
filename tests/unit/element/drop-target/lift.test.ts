@@ -13,7 +13,7 @@ import {
 	dropTargetForElements,
 	type ElementDropTargetEventPayloadMap
 } from '../../../../src/element/adapter.ts';
-import type { DropTargetRecord, Input } from '../../../../src/types.ts';
+import { type DropTargetRecord, type Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,

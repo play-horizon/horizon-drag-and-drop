@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
-import type { ExternalDragPayload, NativeMediaType } from '../../../../src/types.ts';
+import { type ExternalDragPayload, type NativeMediaType } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { getFiles } from '../../../../src/external/get-files.ts';
 import { getHTML } from '../../../../src/external/get-html.ts';

@@ -5,7 +5,7 @@
  * @module
  */
 import { URLMediaType } from '../media-types/url-media-type.ts';
-import type { ContainsSource } from './source.ts';
+import { type ContainsSource } from './source.ts';
 import { firefoxURLType } from './firefox-url-type.ts';
 
 /** Whether links are dragged. */

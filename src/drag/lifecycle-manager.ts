@@ -8,13 +8,13 @@ import { bindAll } from 'bind-event-listener';
 
 import { getElementFromPointWithoutHoneypot } from '../honey-pot/get-element-from-point-without-honey-pot.ts';
 import { isHoneyPotElement } from '../honey-pot/is-honey-pot-element.ts';
-import type {
-	AllDragTypes,
-	DragLocation,
-	DropTargetAPI,
-	DropTargetRecord,
-	EventPayloadMap,
-	Input
+import {
+	type AllDragTypes,
+	type DragLocation,
+	type DropTargetAPI,
+	type DropTargetRecord,
+	type EventPayloadMap,
+	type Input
 } from '../types.ts';
 import { isLeavingWindow } from '../windows/is-leaving-window.ts';
 import {

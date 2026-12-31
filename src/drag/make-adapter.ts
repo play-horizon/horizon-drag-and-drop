@@ -5,14 +5,14 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type {
-	AdapterAPI,
-	AllDragTypes,
-	CleanupFn,
-	DropTargetAllowedDropEffect,
-	DropTargetArgs,
-	EventPayloadMap,
-	MonitorArgs
+import {
+	type AdapterAPI,
+	type AllDragTypes,
+	type CleanupFn,
+	type DropTargetAllowedDropEffect,
+	type DropTargetArgs,
+	type EventPayloadMap,
+	type MonitorArgs
 } from '../types.ts';
 import { lifecycle } from './lifecycle-manager.ts';
 import { register } from './usage-ledger.ts';

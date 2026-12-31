@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type { Input } from '../types.ts';
+import { type Input } from '../types.ts';
 
 export function getInput(event: DragEvent): Input {
 	return {

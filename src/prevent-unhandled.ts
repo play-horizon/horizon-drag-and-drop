@@ -6,7 +6,7 @@
  */
 import { bindAll } from 'bind-event-listener';
 
-import type { CleanupFn } from './types.ts';
+import { type CleanupFn } from './types.ts';
 import { getBindingsForBrokenDrags } from './drag/detect-broken-drag.ts';
 import { bindInEveryWindow } from './windows/tracked-windows.ts';
 

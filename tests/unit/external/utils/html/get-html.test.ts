@@ -9,7 +9,7 @@ import { fireEvent } from '@testing-library/dom';
 import assert from 'node:assert/strict';
 
 import { dropTargetForExternal } from '../../../../../src/external/drop-target-for-external.ts';
-import type { ExternalEventBasePayload } from '../../../../../src/external/events.ts';
+import { type ExternalEventBasePayload } from '../../../../../src/external/events.ts';
 import { monitorForExternal } from '../../../../../src/external/monitor-for-external.ts';
 import { combine } from '../../../../../src/combine.ts';
 import { getHTML } from '../../../../../src/external/get-html.ts';

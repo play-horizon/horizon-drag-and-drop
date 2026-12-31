@@ -4,14 +4,14 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type {
-	BaseEventPayload,
-	DropTargetEventBasePayload,
-	DropTargetEventPayloadMap,
-	DropTargetGetFeedbackArgs,
-	EventPayloadMap,
-	MonitorGetFeedbackArgs,
-	TextSelectionDragType
+import {
+	type BaseEventPayload,
+	type DropTargetEventBasePayload,
+	type DropTargetEventPayloadMap,
+	type DropTargetGetFeedbackArgs,
+	type EventPayloadMap,
+	type MonitorGetFeedbackArgs,
+	type TextSelectionDragType
 } from '../types.ts';
 
 // The `onGenerateDragPreview` does not make sense to publish for text selection

@@ -33,7 +33,7 @@ export const symbols: {
 
 	// rather than checking the userAgent for "jsdom" we can do this check
 	// so that the check will be removed completely in production code
-	if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'testing') {
+	if (process.env.NODE_ENV === 'test') {
 		return;
 	}
 

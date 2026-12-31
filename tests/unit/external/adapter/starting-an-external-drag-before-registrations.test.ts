@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/dom';
 
 import { dropTargetForExternal } from '../../../../src/external/drop-target-for-external.ts';
 import { monitorForExternal } from '../../../../src/external/monitor-for-external.ts';
-import type { CleanupFn } from '../../../../src/types.ts';
+import { type CleanupFn } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getElements, nativeDrag, reset } from '../../harness.ts';
 

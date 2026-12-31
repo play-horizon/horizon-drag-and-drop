@@ -8,7 +8,7 @@ import { afterEach, expect, it } from 'vitest';
 import { fireEvent } from '@testing-library/dom';
 
 import { dropTargetForTextSelection } from '../../../src/text-selection/drop-target-for-text-selection.ts';
-import type { Position } from '../../../src/types.ts';
+import { type Position } from '../../../src/types.ts';
 import { combine } from '../../../src/combine.ts';
 import { appendToBody, firePointer, getBubbleOrderedTree, nativeDrag, reset } from '../harness.ts';
 import { findHoneyPot, getHoneyPot } from './harness.ts';

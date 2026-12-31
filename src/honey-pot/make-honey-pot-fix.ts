@@ -7,12 +7,12 @@
  */
 import { bind, bindAll } from 'bind-event-listener';
 
-import type {
-	AllDragTypes,
-	BaseEventPayload,
-	CleanupFn,
-	EventPayloadMap,
-	Position
+import {
+	type AllDragTypes,
+	type BaseEventPayload,
+	type CleanupFn,
+	type EventPayloadMap,
+	type Position
 } from '../types.ts';
 import { maxZIndex } from '../dom/max-z-index.ts';
 import { popoverResetUserAgentStyles } from '../dom/popover-reset-styles.ts';

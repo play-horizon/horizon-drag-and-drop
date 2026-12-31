@@ -26,7 +26,7 @@ import { isSafari } from './is-safari.ts';
  * Returns `true` if browser is Safari (WebKit) on iOS.
  */
 export const isSafariOnIOS: (this: unknown) => boolean = once(function isSafariOnIOS(): boolean {
-	if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV === 'testing') {
+	if (process.env.NODE_ENV === 'test') {
 		return false;
 	}
 

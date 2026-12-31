@@ -14,7 +14,7 @@ import {
 	type ElementEventPayloadMap,
 	monitorForElements
 } from '../../../../src/element/adapter.ts';
-import type { DragLocation, Input } from '../../../../src/types.ts';
+import { type DragLocation, type Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,

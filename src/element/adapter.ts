@@ -8,21 +8,21 @@ import { bind } from 'bind-event-listener';
 
 import { getElementFromPointWithoutHoneypot } from '../honey-pot/get-element-from-point-without-honey-pot.ts';
 import { makeHoneyPotFix } from '../honey-pot/make-honey-pot-fix.ts';
-import type {
-	AdapterAPI,
-	AllEvents,
-	BaseEventPayload,
-	CleanupFn,
-	DropTargetArgs,
-	DropTargetEventBasePayload,
-	DropTargetEventPayloadMap,
-	DropTargetGetFeedbackArgs,
-	ElementDragType,
-	EventPayloadMap,
-	Input,
-	MonitorArgs,
-	MonitorGetFeedbackArgs,
-	NativeMediaType
+import {
+	type AdapterAPI,
+	type AllEvents,
+	type BaseEventPayload,
+	type CleanupFn,
+	type DropTargetArgs,
+	type DropTargetEventBasePayload,
+	type DropTargetEventPayloadMap,
+	type DropTargetGetFeedbackArgs,
+	type ElementDragType,
+	type EventPayloadMap,
+	type Input,
+	type MonitorArgs,
+	type MonitorGetFeedbackArgs,
+	type NativeMediaType
 } from '../types.ts';
 import { makeAdapter } from '../drag/make-adapter.ts';
 import { warnAboutMissingDataTransfer } from '../drag/warn-about-missing-data-transfer.ts';

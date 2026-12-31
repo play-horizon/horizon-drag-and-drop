@@ -6,13 +6,13 @@
  */
 import { bind } from 'bind-event-listener';
 
-import type {
-	AdapterAPI,
-	CleanupFn,
-	DropTargetArgs,
-	MonitorArgs,
-	TextSelectionDragPayload,
-	TextSelectionDragType
+import {
+	type AdapterAPI,
+	type CleanupFn,
+	type DropTargetArgs,
+	type MonitorArgs,
+	type TextSelectionDragPayload,
+	type TextSelectionDragType
 } from '../types.ts';
 import { makeAdapter } from '../drag/make-adapter.ts';
 import { warnAboutMissingDataTransfer } from '../drag/warn-about-missing-data-transfer.ts';

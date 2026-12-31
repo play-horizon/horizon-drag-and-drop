@@ -10,9 +10,8 @@ name: Changes of the original
 # "Allow GitHub Actions to create and approve pull requests", but no workflow here ever approves or
 # merges one: a person reads it, starts its checks and approves it.
 on:
-  schedule:
-    - cron: '41 4 * * 1'
-  workflow_dispatch:
+  push:
+    branches: [upstream-trial-base]
 
 permissions: {}
 
@@ -65,7 +64,7 @@ jobs:
       # The changes go on top of the open pull request, with what a person did there.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.open.outputs.branch }}
+          ref: ${{ steps.open.outputs.branch || 'upstream-trial-base' }}
           path: repository
           fetch-depth: 0
           persist-credentials: false
@@ -146,8 +145,8 @@ jobs:
           git push "$remote" "HEAD:refs/heads/$BRANCH"
           if [ -n "$NUMBER" ]; then
             gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
-          elif ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
-            --title "CHORE: take the original's latest changes" --body-file "$RUNNER_TEMP/report.md"; then
+          elif ! gh pr create --repo "$GITHUB_REPOSITORY" --base upstream-trial-base --head "$BRANCH" \
+            --title "Trial of the weekly changes of the original" --body-file "$RUNNER_TEMP/report.md"; then
             git push "$remote" --delete "$BRANCH"
             exit 1
           fi

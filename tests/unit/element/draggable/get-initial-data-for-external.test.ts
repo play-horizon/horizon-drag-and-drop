@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/dom';
 
 import { draggable, dropTargetForElements } from '../../../../src/element/adapter.ts';
 import { elementAdapterNativeDataKey } from '../../../../src/element/native-data-key.ts';
-import type { Input } from '../../../../src/types.ts';
+import { type Input } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import {
 	appendToBody,

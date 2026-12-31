@@ -10,7 +10,7 @@ import { fireEvent } from '@testing-library/dom';
 
 import { dropTargetForTextSelection } from '../../../../src/text-selection/drop-target-for-text-selection.ts';
 import { monitorForTextSelection } from '../../../../src/text-selection/monitor-for-text-selection.ts';
-import type { CleanupFn } from '../../../../src/types.ts';
+import { type CleanupFn } from '../../../../src/types.ts';
 import { combine } from '../../../../src/combine.ts';
 import { appendToBody, getElements, nativeDrag, reset } from '../../harness.ts';
 

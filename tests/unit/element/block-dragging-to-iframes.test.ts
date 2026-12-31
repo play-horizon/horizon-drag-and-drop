@@ -9,7 +9,7 @@ import { nextAnimationFrame } from '../animation-frames.ts';
 import { fireEvent } from '@testing-library/dom';
 
 import { draggable, dropTargetForElements } from '../../../src/element/adapter.ts';
-import type { CleanupFn } from '../../../src/types.ts';
+import { type CleanupFn } from '../../../src/types.ts';
 import { combine } from '../../../src/combine.ts';
 import { blockDraggingToIFrames } from '../../../src/element/block-dragging-to-iframes.ts';
 import { appendToBody, getElements, reset, userEvent } from '../harness.ts';

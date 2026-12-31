@@ -4,12 +4,12 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type {
-	AllDragTypes,
-	CleanupFn,
-	EventPayloadMap,
-	MonitorArgs,
-	MonitorGetFeedbackArgs
+import {
+	type AllDragTypes,
+	type CleanupFn,
+	type EventPayloadMap,
+	type MonitorArgs,
+	type MonitorGetFeedbackArgs
 } from '../types.ts';
 import { once } from '../once.ts';
 

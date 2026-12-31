@@ -4,7 +4,7 @@
  * Modified from Atlassian's Pragmatic drag and drop (NOTICE).
  * @module
  */
-import type { Input } from '../../types.ts';
+import { type Input } from '../../types.ts';
 import type { GetOffsetFn } from './get-offset.ts';
 
 /** Places the drag preview so that the pointer stays where it was on the dragged element. */
