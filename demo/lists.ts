@@ -3,6 +3,7 @@
  * dragging them or with the arrow keys.
  * @module
  */
+import { autoScrollForElements } from '../src/auto-scroll/element.ts';
 import { attachClosestEdge, extractClosestEdge } from '../src/closest-edge/index.ts';
 import { draggable, dropTargetForElements, monitorForElements } from '../src/element/index.ts';
 import { combine, type CleanupFn } from '../src/index.ts';
@@ -36,6 +37,7 @@ export function makeSortable(lists: readonly List[]): () => void {
 		});
 		return combine(
 			...cleanups,
+			autoScrollForElements({ element: list.element }),
 			dropTargetForElements({
 				element: list.element,
 				canDrop: ({ source }) => source.data['group'] === group,

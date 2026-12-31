@@ -10,5 +10,10 @@ import { isNode } from '../dom/node-types.ts';
  * Is an `EventTarget` a `Node` from another window than `view`?
  */
 export function isFromAnotherWindow(view: Window, eventTarget: EventTarget): boolean {
-	return isNode(eventTarget) && eventTarget.ownerDocument !== view.document;
+	try {
+		return isNode(eventTarget) && eventTarget.ownerDocument !== view.document;
+	} catch {
+		// Firefox gives an element of another site's iframe, and refuses that anything of it is read
+		return true;
+	}
 }

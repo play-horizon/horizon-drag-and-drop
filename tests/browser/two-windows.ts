@@ -4,6 +4,7 @@
  * @module
  */
 import { type Page, test as base } from '@playwright/test';
+import type * as autoScroll from '../../src/auto-scroll/element.ts';
 import type * as element from '../../src/element/index.ts';
 import type * as textSelection from '../../src/text-selection/index.ts';
 import type { DragLocation } from '../../src/types.ts';
@@ -12,7 +13,7 @@ import { placeFrontWindow, type Point, type Rectangle, Screen } from './screen.t
 
 declare global {
 	interface Window {
-		library: typeof element & typeof textSelection;
+		library: typeof autoScroll & typeof element & typeof textSelection;
 		/** The window the page opened. */
 		second: Window;
 		/** The iframe at the bottom of the page. */
@@ -198,6 +199,27 @@ export class TwoWindows {
 				onDrop: ({ location }) => window.events.push(`drop on ${getNames(location.current)}`)
 			});
 		}, this.#layout.cardsLeft.main);
+	}
+
+	/** Adds a list that scrolls during a drag, at a place from where the cards start. */
+	async addList(name: WindowName | 'iframe', place: Rectangle): Promise<void> {
+		const cardsLeft = name === 'iframe' ? 0 : this.#layout.cardsLeft[name];
+		await this.evaluate(
+			({ name, x, y, width, height }) => {
+				const frame = window.iframe.contentWindow as Window;
+				const view = { main: window, second: window.second, iframe: frame }[name];
+				const list = view.document.createElement('div');
+				list.id = 'list';
+				list.style.cssText = `position: absolute; left: ${x}px; top: ${y}px; width: ${width}px;
+					height: ${height}px; overflow: auto;`;
+				const content = view.document.createElement('div');
+				content.style.height = '100000px';
+				list.append(content);
+				view.document.body.append(list);
+				window.library.autoScrollForElements({ element: list });
+			},
+			{ ...place, name, x: cardsLeft + place.x }
+		);
 	}
 
 	/** Runs a function in the page, and gives its answer. */

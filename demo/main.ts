@@ -2,6 +2,7 @@
  * The demo's page: starts each example in the elements of index.html.
  * @module
  */
+import { autoScrollWindowForElements } from '../src/auto-scroll/element.ts';
 import { receiveFiles } from './files.ts';
 import { findElement } from './find-element.ts';
 import { makeSortable } from './lists.ts';
@@ -23,7 +24,21 @@ showTree(findElement('tree'), [
 ]);
 
 const renderColumns = makeSortable([
-	{ element: findElement('to-do'), items: ['Buy paint', 'Call the plumber', 'Water the plants'] },
+	{
+		element: findElement('to-do'),
+		items: [
+			'Buy paint',
+			'Call the plumber',
+			'Water the plants',
+			'Wash the car',
+			'Post the letters',
+			'Clean the windows',
+			'Sort the books',
+			'Mend the fence',
+			'Bake bread',
+			'Charge the camera'
+		]
+	},
 	{ element: findElement('done'), items: ['Fix the door'] }
 ]);
 const panel = findElement('panel');
@@ -31,3 +46,4 @@ openInWindow(panel, renderColumns);
 chooseTheme(panel);
 
 receiveFiles();
+autoScrollWindowForElements();

@@ -29,7 +29,7 @@ test('moves a card to the other column', async ({ page }) => {
 	const toDo = page.locator('#to-do li');
 	const done = page.locator('#done li');
 	await drag(toDo.nth(1), done.nth(0), 'top');
-	await expect(toDo).toHaveText(['Buy paint', 'Water the plants']);
+	await expect(toDo).toHaveCount(9);
 	await expect(done).toHaveText(['Call the plumber', 'Fix the door']);
 	await expect(page.locator('.over, [data-edge], .dragged')).toHaveCount(0);
 
@@ -38,6 +38,25 @@ test('moves a card to the other column', async ({ page }) => {
 	await expect(done).toHaveCount(0);
 	await drag(toDo.nth(0), page.locator('#done'), 'bottom');
 	await expect(done).toHaveCount(1);
+});
+
+test('scrolls a column while a card is near its bottom', async ({ page }) => {
+	const column = page.locator('#to-do');
+	const last = column.locator('li').last();
+	await expect(last).not.toBeInViewport();
+	const box = (await column.boundingBox())!;
+	const x = box.x + 100;
+
+	await page.mouse.move(x, box.y + 25);
+	await page.mouse.down();
+	await page.mouse.move(x, box.y + 100, { steps: 5 });
+	await page.mouse.move(x, box.y + box.height - 25, { steps: 5 });
+	await expect(last).toBeInViewport({ ratio: 1 });
+	await page.mouse.up();
+
+	// it stays scrolled, at the card that was dropped
+	await expect(last).toBeInViewport({ ratio: 1 });
+	await expect(column.locator('li').first()).toHaveText('Call the plumber');
 });
 
 test('moves an item of the tree', async ({ page }) => {
@@ -82,9 +101,9 @@ test('keeps the focus in its window when a key moves an item to the other one', 
 	const toDo = page.locator('#to-do li');
 	await expect(done).toHaveCount(1);
 
-	await toDo.nth(2).press('ArrowRight');
+	await toDo.nth(9).press('ArrowRight');
 	await expect(done).toHaveCount(2);
-	await expect(toDo.nth(1)).toBeFocused();
+	await expect(toDo.nth(8)).toBeFocused();
 });
 
 test('opens a single window, and takes the column back when it is reloaded', async ({ page }) => {
