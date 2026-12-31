@@ -170,8 +170,8 @@ builds that Playwright ships, and haven't tried them in Safari:
 
 - **Firefox on macOS** can lose a drop made in the fraction of a second after a window closed: the
   drag ends as one dropped on nothing.
-- **WebKit** can stop hearing the mouse in the spot of an iframe where a drag with a picture of its
-  own (`setCustomNativeDragPreview`) was dropped.
+- **WebKit on Linux** (seen with X11) leaves the system's window that holds the drag's picture on the
+  screen after a drop. The page doesn't hear the mouse where that window is. macOS isn't affected.
 
 ## Testing
 

@@ -66,8 +66,8 @@ They don't cover:
 - **Drags from outside the browser** (files, text of another application): the unit tests do.
 - **Escape in WebKit on Linux**: the hidden screen has no window manager to give it the key. It is
   tested on macOS.
-- **The browsers' limits** the README gives under _Several windows_: the tests leave out the picture
-  that makes WebKit deaf, and accept that Firefox loses the drop.
+- **The browsers' limits** the README gives under _Several windows_: the tests keep away from the
+  window that WebKit leaves on Linux, and accept that Firefox loses the drop.
 
 ## Pull requests
 
@@ -100,9 +100,9 @@ library, publishes it to npm with provenance (trusted publishing, no stored toke
 commit and creates the GitHub release. A version that already has a tag publishes nothing.
 
 Merge nothing else until the release's tag exists: GitHub lets no workflow tag a commit whose
-workflows differ from `main`'s. When one of these jobs fails, run the failed jobs of that run again,
-or all of them after a day, as the built package is kept that long. If npm holds the version and the
-tag still can't be made, create the release by hand:
+workflows differ from `main`'s. When one of these jobs fails, run the failed jobs of that run again.
+The built package is kept for a day: if the publication to npm failed longer ago than that, run all
+the jobs again. If npm holds the version and the tag still can't be made, create the release by hand:
 `gh release create v<version> --target <commit> --generate-notes`.
 
 ## Daily checks

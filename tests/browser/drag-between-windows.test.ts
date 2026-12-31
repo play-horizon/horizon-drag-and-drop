@@ -71,8 +71,8 @@ test('ends a drag dropped on nothing in the other window, and starts the next on
 });
 
 test('starts a drag from an iframe after a drop in it', async ({ windows }) => {
-	// WebKit can stop hearing the mouse where a drag with a picture of its own was dropped in an
-	// iframe, in a page without the library too
+	// WebKit on Linux leaves the window of the drag's picture on the screen, where it takes the mouse:
+	// under the pointer with the cards' own picture, beside the cards with the browser's
 	await windows.evaluate(() => {
 		window.hasPicture = false;
 	});
