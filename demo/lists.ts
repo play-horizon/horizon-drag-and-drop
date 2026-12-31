@@ -7,8 +7,10 @@ import { autoScrollForElements } from '../src/auto-scroll/element.ts';
 import { attachClosestEdge, extractClosestEdge } from '../src/closest-edge/index.ts';
 import { draggable, dropTargetForElements, monitorForElements } from '../src/element/index.ts';
 import { combine, type CleanupFn } from '../src/index.ts';
+import { announce } from '../src/live-region/index.ts';
 
 export interface List {
+	readonly name: string;
 	readonly element: HTMLElement;
 	/** What the items say, each different from the others of every list. */
 	items: string[];
@@ -29,6 +31,8 @@ export function makeSortable(lists: readonly List[]): () => void {
 		const cleanups = list.items.map((item) => {
 			const element = list.element.ownerDocument.createElement('li');
 			element.textContent = item;
+			// with it, screen readers leave the arrow keys to the page
+			element.role = 'option';
 			element.tabIndex = 0;
 			element.setAttribute('aria-describedby', 'keys');
 			element.addEventListener('keydown', (event) => moveWithKey(event, item, list));
@@ -74,13 +78,18 @@ export function makeSortable(lists: readonly List[]): () => void {
 		);
 	}
 
-	/** Moves an item in `list`, before the one that is at `index` once it is taken out. */
+	/**
+	 * Moves an item in `list`, before the one that is at `index` once it is taken out, and says so to the
+	 * screen readers.
+	 */
 	function move(item: string, list: List, index: number): void {
 		for (const other of lists) {
 			other.items = other.items.filter((name) => name !== item);
 		}
 		list.items.splice(index, 0, item);
 		render();
+		const { name, items } = list;
+		announce(`${item} moved to ${name}, ${items.indexOf(item) + 1} of ${items.length}.`);
 	}
 
 	function moveWithKey(event: KeyboardEvent, item: string, list: List): void {
@@ -123,7 +132,8 @@ export function makeSortable(lists: readonly List[]): () => void {
 			const others = list.items.filter((name) => name !== item);
 			const index = others.indexOf(target.data['item'] as string);
 			if (index !== -1) {
-				move(item, list, extractClosestEdge(target.data) === 'bottom' ? index + 1 : index);
+				const newIndex = extractClosestEdge(target.data) === 'bottom' ? index + 1 : index;
+				move(item, list, newIndex);
 			}
 		}
 	});

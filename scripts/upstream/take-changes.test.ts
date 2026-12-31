@@ -151,6 +151,31 @@ export function remove(value: number) {
 	expect(read('NOTICE')).toBe(notice(after, '4 January 2027', '1.1.0'));
 });
 
+test('an import by its folder leads to our file for its index', () => {
+	const file = 'packages/core/__tests__/unit/all.tsx';
+	start = changeUpstream({
+		[file]: "import { one } from '../../src';\n",
+		'packages/core/src/index.tsx': 'export const one = 1;\n'
+	});
+	changeUpstream({
+		[file]: "import { one } from '../../src';\nimport { two } from '../../src/one';\n"
+	});
+	write({
+		NOTICE: notice(start, '3 January 2027', '1.0.0'),
+		'scripts/upstream/places.json': JSON.stringify({
+			[file]: 'tests/unit/all.test.ts',
+			'packages/core/src/index.tsx': 'src/index.ts',
+			'packages/core/src/one.ts': 'src/numbers/one.ts'
+		}),
+		'tests/unit/all.test.ts': "import { one } from '../../src/index.ts';\n"
+	});
+
+	expect(takeChanges(repository, 'upstream')).toMatchObject({ conflicts: [] });
+	expect(read('tests/unit/all.test.ts')).toBe(
+		"import { one } from '../../src/index.ts';\nimport { two } from '../../src/numbers/one.ts';\n"
+	);
+});
+
 test('a conflict stays in our file, between markers', () => {
 	const after = changeUpstream({ 'packages/core/src/one.ts': 'export const one = 1.5;\n' });
 

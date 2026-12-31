@@ -11,7 +11,11 @@ import { chooseTheme } from './theme.ts';
 import { showTree } from './tree-view.ts';
 
 makeSortable([
-	{ element: findElement('list'), items: ['Apples', 'Bananas', 'Cherries', 'Grapes', 'Oranges'] }
+	{
+		name: 'List',
+		element: findElement('list'),
+		items: ['Apples', 'Bananas', 'Cherries', 'Grapes', 'Oranges']
+	}
 ]);
 
 showTree(findElement('tree'), [
@@ -25,6 +29,7 @@ showTree(findElement('tree'), [
 
 const renderColumns = makeSortable([
 	{
+		name: 'To do',
 		element: findElement('to-do'),
 		items: [
 			'Buy paint',
@@ -39,7 +44,7 @@ const renderColumns = makeSortable([
 			'Charge the camera'
 		]
 	},
-	{ element: findElement('done'), items: ['Fix the door'] }
+	{ name: 'Done', element: findElement('done'), items: ['Fix the door'] }
 ]);
 const panel = findElement('panel');
 openInWindow(panel, renderColumns);

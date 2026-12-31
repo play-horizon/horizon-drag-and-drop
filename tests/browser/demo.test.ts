@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('reorders the list', async ({ page }) => {
-	const items = page.locator('#list li');
+	const items = page.locator('#list').getByRole('option');
 	await drag(items.nth(0), items.nth(2), 'bottom');
 	await expect(items).toHaveText(['Bananas', 'Cherries', 'Apples', 'Grapes', 'Oranges']);
 
@@ -32,6 +32,8 @@ test('moves a card to the other column', async ({ page }) => {
 	await expect(toDo).toHaveCount(9);
 	await expect(done).toHaveText(['Call the plumber', 'Fix the door']);
 	await expect(page.locator('.over, [data-edge], .dragged')).toHaveCount(0);
+
+	await expect(page.getByRole('status')).toHaveText('Call the plumber moved to Done, 1 of 2.');
 
 	await done.nth(0).press('ArrowLeft');
 	await done.nth(0).press('ArrowLeft');
@@ -78,13 +80,19 @@ test('opens a column in a window, and puts it back', async ({ page }) => {
 	const popup = await opened;
 	const done = popup.locator('#done li');
 	await expect(done).toHaveText(['Fix the door']);
+	await expect(done).toHaveAccessibleDescription(
+		'Drag an item, or focus it and press the arrow keys.'
+	);
 	await expect(popup.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await expect(page.locator('#done')).toHaveCount(0);
 
 	await page.locator('#to-do li').nth(0).press('ArrowRight');
 	await expect(done).toHaveText(['Buy paint', 'Fix the door']);
+	// Playwright makes every page believe it has the focus
+	await page.evaluate(() => (document.hasFocus = () => false));
 	await drag(done.nth(0), done.nth(1), 'bottom');
 	await expect(done).toHaveText(['Fix the door', 'Buy paint']);
+	await expect(popup.getByRole('status')).toHaveText('Buy paint moved to Done, 2 of 2.');
 
 	await expect(popup.getByRole('button', { name: 'Put back' })).toBeVisible();
 	await closeWith(popup, () => document.querySelector<HTMLElement>('#move-panel')?.click());
@@ -104,6 +112,7 @@ test('keeps the focus in its window when a key moves an item to the other one', 
 	await toDo.nth(9).press('ArrowRight');
 	await expect(done).toHaveCount(2);
 	await expect(toDo.nth(8)).toBeFocused();
+	await expect(page.getByRole('status')).toHaveText('Charge the camera moved to Done, 2 of 2.');
 });
 
 test('opens a single window, and takes the column back when it is reloaded', async ({ page }) => {

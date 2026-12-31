@@ -35,7 +35,13 @@ body {
 
 .second-window {
 	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
 	height: 100dvh;
+}
+
+.second-window .column {
+	min-height: 0;
 }
 
 .second-window .items {
