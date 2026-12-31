@@ -28,7 +28,13 @@ export function tryOverflowScrollElements<DragType extends AllDragTypes>({
 	// For now we are auto scrolling any element that wants to.
 	// Otherwise it's hard to know what should scroll first as we might
 	// be scrolling elements that have no hierarchical relationship
+	const scrolled = new Set<Element>();
 	for (const entry of entries) {
+		// an element scrolls once, for the first registration that allows it
+		if (scrolled.has(entry.element)) {
+			continue;
+		}
+
 		// "overflow" scrolling not relevant when directly over the element
 		// "over element" scrolling is responsible for scrolling when over an element
 		// 1. If we are over the element, then we want to exit and let the "overflow" scroller take over
@@ -49,6 +55,7 @@ export function tryOverflowScrollElements<DragType extends AllDragTypes>({
 		if (entry.canScroll && !entry.canScroll(feedback)) {
 			continue;
 		}
+		scrolled.add(entry.element);
 
 		const config = getInternalConfig(entry.getConfiguration?.(feedback));
 		const allowedAxis = entry.getAllowedAxis?.(feedback) ?? 'all';

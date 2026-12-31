@@ -148,6 +148,8 @@ const cleanup = combine(
 
 - Only `element` is required. The element must already be in the page, and have an `overflow` of
   `auto` or `scroll`: outside production, the console warns when it doesn't.
+- An element can be registered several times, by a component and by the page around it for example: it
+  scrolls for the first registration whose `canScroll` allows the drag. The window works the same way.
 - With elements inside one another, the innermost scrolls first, then the ones around it once it is
   at its end, and the window last.
 - `unsafeOverflowAutoScrollForElements` makes an element also scroll while the pointer is past its
@@ -264,6 +266,8 @@ Compared with the versions [NOTICE](./NOTICE) names:
 - `reorder` returns an empty list for an empty list, not a list that holds `undefined`.
 - An element registered for automatic scrolling during one kind of drag never keeps the ones around
   it from scrolling during another kind.
+- An element can be registered several times for automatic scrolling, where the last registration
+  replaced the others.
 - `announce` speaks in the window that has the focus, and empties the live region before each message,
   so that the same one can be spoken twice in a row.
 - The attributes and the media type the library writes are named after this package. A page can use
