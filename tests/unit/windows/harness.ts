@@ -14,6 +14,8 @@ export type SecondWindow = {
 	) => HTMLElementTagNameMap[TagName];
 	/** Closes the window, with the event that tells its page. */
 	close: () => void;
+	/** Closes the window as WebKit does during a drag on macOS: its page isn't told. */
+	closeSilently: () => void;
 };
 
 export function openWindow(): SecondWindow {
@@ -35,6 +37,9 @@ export function openWindow(): SecondWindow {
 		close() {
 			view.dispatchEvent(new Event('pagehide'));
 			iframe.remove();
+		},
+		closeSilently() {
+			Object.defineProperty(view, 'closed', { value: true });
 		}
 	};
 }

@@ -8,7 +8,11 @@ import { readFileSync } from 'node:fs';
 import type { BrowserContext } from '@playwright/test';
 
 const origin = 'http://drag-and-drop.test';
-export const mainPage = `${origin}/`;
+/** The page that opens the main one: a page can only choose the place of a window it opens. */
+export const openerPage = `${origin}/`;
+export const mainPage = `${origin}/main`;
+export const secondPage = `${origin}/second`;
+export const framePage = `${origin}/frame`;
 
 const main = `<!doctype html>
 <title>Main window</title>
@@ -30,9 +34,10 @@ function getEmptyPage(title: string): string {
 }
 
 const pages = new Map([
-	['/', main],
-	['/second', getEmptyPage('Second window')],
-	['/frame', getEmptyPage('Iframe')]
+	[openerPage, getEmptyPage('Opener')],
+	[mainPage, main],
+	[secondPage, getEmptyPage('Second window')],
+	[framePage, getEmptyPage('Iframe')]
 ]);
 
 /** The dependency, which npm holds as CommonJS only, as a module. */
@@ -54,12 +59,13 @@ function getBindEventListener(): string {
 
 export async function servePages(context: BrowserContext): Promise<void> {
 	await context.route(`${origin}/**`, async (route) => {
-		const { pathname } = new URL(route.request().url());
-		const body = pages.get(pathname);
+		const url = route.request().url();
+		const body = pages.get(url);
 		if (body) {
 			await route.fulfill({ contentType: 'text/html', body });
 			return;
 		}
+		const { pathname } = new URL(url);
 		if (pathname === '/bind-event-listener.js') {
 			await route.fulfill({ contentType: 'text/javascript', body: getBindEventListener() });
 			return;

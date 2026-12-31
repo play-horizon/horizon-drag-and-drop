@@ -1,0 +1,3 @@
+# robotjs holds its programs ready built: its install script would only check that they load.
+allowBuilds:
+  robotjs: false

@@ -210,6 +210,9 @@ importers:
       publint:
         specifier: ^0.3.25
         version: 0.3.25
+      robotjs:
+        specifier: 0.9.1
+        version: 0.9.1
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
@@ -974,6 +977,13 @@ packages:
     cpu: [x64, arm64]
     os: [win32]
 
+  node-addon-api@4.3.0:
+    resolution: {integrity: sha512-73sE9+3UaLYYFmDsFZnqCInzPyh3MqIwZO9cw58yIqAZhONrrabrYyYe3TuIqtIiOuTXVhsGau8hcrhhwSsDIQ==}
+
+  node-gyp-build@4.8.4:
+    resolution: {integrity: sha512-LA4ZjwlnUblHVgq0oBF3Jl/6h/Nvs5fzBLwdEF4nuxnFdsfajde4WfxtJr3CaiH+F6ewcIB/q4jQ4UzPyid+CQ==}
+    hasBin: true
+
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
@@ -1052,6 +1062,9 @@ packages:
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
+
+  robotjs@0.9.1:
+    resolution: {integrity: sha512-1c9pOcCT0H/Y9Oc9DvwR+ZQKYwngHgCD4d3A+Q7zEWbVovHq1FipctSRiq99L4I8t0IdhMDOBX+pTRtZdSaSXg==}
 
   rolldown@1.6.0:
     resolution: {integrity: sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==}
@@ -1690,6 +1703,10 @@ snapshots:
   napi-windows-process-start-time@0.1.0:
     optional: true
 
+  node-addon-api@4.3.0: {}
+
+  node-gyp-build@4.8.4: {}
+
   obug@3.0.0: {}
 
   oxfmt@0.85.0:
@@ -1780,6 +1797,11 @@ snapshots:
   punycode@2.3.1: {}
 
   react-is@17.0.2: {}
+
+  robotjs@0.9.1:
+    dependencies:
+      node-addon-api: 4.3.0
+      node-gyp-build: 4.8.4
 
   rolldown@1.6.0:
     dependencies:

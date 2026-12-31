@@ -17,7 +17,11 @@ import type {
 	Input
 } from '../types.ts';
 import { isLeavingWindow } from '../windows/is-leaving-window.ts';
-import { bindInEveryWindow, onWindowClose } from '../windows/tracked-windows.ts';
+import {
+	bindInEveryWindow,
+	forgetClosedWindows,
+	onWindowClose
+} from '../windows/tracked-windows.ts';
 import { getBindingsForBrokenDrags } from './detect-broken-drag.ts';
 import { getWindowOfLocation, locateIn, setSourceWindow } from './drag-windows.ts';
 import { getInput } from './get-input.ts';
@@ -127,6 +131,15 @@ function start<DragType extends AllDragTypes>({
 	/** Whether the pointer is in `view`, as far as the events so far tell. */
 	function isPointerIn(view: Window): boolean {
 		return getWindowOfLocation(state.current) === view;
+	}
+
+	/**
+	 * Forgets the windows that closed, which can end the drag, then says whether the drag is still
+	 * followed in `view`: a window that closed can hear of it a little longer.
+	 */
+	function isFollowedIn(view: Window): boolean {
+		forgetClosedWindows();
+		return !hasEnded() && !view.closed;
 	}
 
 	function onUpdateEvent(view: Window, event: DragEvent) {
@@ -257,6 +270,10 @@ function start<DragType extends AllDragTypes>({
 					// 🦊😤
 					type: 'dragover',
 					listener(event: DragEvent) {
+						if (!isFollowedIn(view)) {
+							return;
+						}
+
 						// We need to regularly calculate the drop targets in order to allow:
 						//  - dynamic `canDrop()` checks
 						//  - rapid updating `getData()` calls to attach data in response to user input (eg for edge detection)
@@ -279,7 +296,11 @@ function start<DragType extends AllDragTypes>({
 				},
 				{
 					type: 'dragenter',
-					listener: (event: DragEvent) => onUpdateEvent(view, event)
+					listener(event: DragEvent) {
+						if (isFollowedIn(view)) {
+							onUpdateEvent(view, event);
+						}
+					}
 				},
 
 				{
@@ -346,6 +367,10 @@ function start<DragType extends AllDragTypes>({
 					// A "drop" can only happen if the browser allowed the drop
 					type: 'drop',
 					listener(event: DragEvent) {
+						if (!isFollowedIn(view)) {
+							return;
+						}
+
 						// Capture the final input.
 						// We are capturing the final `input` for the
 						// most accurate honey pot experience
