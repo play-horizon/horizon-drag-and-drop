@@ -35,7 +35,11 @@ body {
 
 .second-window {
 	display: flex;
-	min-height: 100dvh;
+	height: 100dvh;
+}
+
+.second-window .items {
+	max-height: none;
 }
 
 :focus-visible {
@@ -144,7 +148,12 @@ ul {
 	flex-direction: column;
 	gap: 0.5rem;
 	min-height: 3.5rem;
+	max-height: 17rem;
+	/* room for the focus ring and the line above the first item, which would be cut */
+	margin: -0.375rem;
+	padding: 0.375rem;
 	border-radius: 0.5rem;
+	overflow: auto;
 }
 
 .items li,

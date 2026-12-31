@@ -13,6 +13,8 @@ export const openerPage = `${origin}/`;
 export const mainPage = `${origin}/main`;
 export const secondPage = `${origin}/second`;
 export const framePage = `${origin}/frame`;
+/** A page of another site, which the main one can't read. */
+export const otherSitePage = 'http://other-site.test/';
 
 const main = `<!doctype html>
 <title>Main window</title>
@@ -21,9 +23,10 @@ const main = `<!doctype html>
 <style>body { margin: 0; }</style>
 <body></body>
 <script type="module">
+	import * as autoScroll from '/dist/auto-scroll/element.js';
 	import * as element from '/dist/element/index.js';
 	import * as textSelection from '/dist/text-selection/index.js';
-	window.library = { ...element, ...textSelection };
+	window.library = { ...autoScroll, ...element, ...textSelection };
 </script>`;
 
 function getEmptyPage(title: string): string {
@@ -58,6 +61,9 @@ function getBindEventListener(): string {
 }
 
 export async function servePages(context: BrowserContext): Promise<void> {
+	await context.route(otherSitePage, (route) =>
+		route.fulfill({ contentType: 'text/html', body: getEmptyPage('Other site') })
+	);
 	await context.route(`${origin}/**`, async (route) => {
 		const url = route.request().url();
 		const body = pages.get(url);

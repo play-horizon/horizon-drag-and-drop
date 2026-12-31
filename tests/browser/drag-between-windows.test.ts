@@ -2,6 +2,7 @@
  * Real drags, with the system's pointer, in a page, its iframe and the window it opened.
  * @module
  */
+import { otherSitePage } from './pages.ts';
 import { expect, test } from './two-windows.ts';
 
 test.beforeEach(async ({ windows }) => {
@@ -169,6 +170,92 @@ test('leaves nothing hovered where the drag started, once dropped in the other w
 		const { body } = window.second.document;
 		return body.querySelector('#s1:hover') != null && body.children.length === 2;
 	});
+});
+
+test('scrolls the list the pointer is in, and no more the one of the window it left', async ({
+	windows
+}) => {
+	const place = { x: 320, y: 130, width: 100, height: 180 };
+	await windows.addList('main', place);
+	await windows.addList('second', place);
+	// 35 pixels from the bottom: ours scrolls there, and the browsers' own scrolling starts closer
+	const nearBottom = { x: 370, y: 275 };
+	const isScrolled = () => document.querySelector('#list')!.scrollTop > 0;
+	const isSecondScrolled = (from: number) =>
+		window.second.document.querySelector('#list')!.scrollTop > from;
+	const getScroll = () => document.querySelector('#list')!.scrollTop;
+
+	await windows.lift('m1');
+	await windows.moveTo('main', nearBottom);
+	await windows.waitUntil(isScrolled);
+
+	await windows.moveTo('second', nearBottom);
+	await windows.waitUntil(isSecondScrolled, 0);
+	const left = await windows.evaluate(getScroll);
+	await windows.waitUntil(isSecondScrolled, 200);
+	expect(await windows.evaluate(getScroll)).toBe(left);
+
+	await windows.moveTo('main', nearBottom);
+	await windows.waitUntil((from) => document.querySelector('#list')!.scrollTop > from, left);
+	windows.release();
+	await windows.waitFor('drop on nothing');
+});
+
+test('goes on scrolling in an iframe reloaded under the pointer', async ({ windows }) => {
+	const place = { x: 255, y: 10, width: 40, height: 120 };
+	const isScrolled = () =>
+		(window.iframe.contentDocument?.querySelector('#list')?.scrollTop ?? 0) > 0;
+	await windows.addList('iframe', place);
+	await windows.lift('m1');
+	// 25 pixels from the bottom of the list
+	await windows.moveTo('main', { x: 275, y: 285 });
+	await windows.waitUntil(isScrolled);
+
+	await windows.evaluate(async () => {
+		const { iframe } = window;
+		const loaded = new Promise((resolve) => iframe.addEventListener('load', resolve));
+		iframe.contentWindow?.location.reload();
+		await loaded;
+	});
+	await windows.addList('iframe', place);
+	await windows.waitUntil(isScrolled);
+	windows.release();
+	await windows.waitFor('drop on nothing');
+});
+
+test('scrolls in the page, and in the next drag, after its iframe went to another site', async ({
+	windows
+}) => {
+	const errors: string[] = [];
+	windows.page.on('pageerror', ({ message }) => errors.push(message));
+	const isScrolled = (from: number) => document.querySelector('#list')!.scrollTop > from;
+	await windows.addList('main', { x: 320, y: 130, width: 100, height: 180 });
+	await windows.addList('iframe', { x: 255, y: 10, width: 40, height: 120 });
+	await windows.lift('m1');
+	await windows.moveTo('main', { x: 275, y: 285 });
+	await windows.waitUntil(
+		() => (window.iframe.contentDocument?.querySelector('#list')?.scrollTop ?? 0) > 0
+	);
+
+	await windows.evaluate(async (url) => {
+		const { iframe } = window;
+		const loaded = new Promise((resolve) => iframe.addEventListener('load', resolve));
+		iframe.src = url;
+		await loaded;
+	}, otherSitePage);
+	await windows.moveTo('main', { x: 370, y: 275 });
+	await windows.waitUntil(isScrolled, 0);
+	windows.release();
+	await windows.waitFor('drop on nothing');
+	await windows.takeEvents();
+
+	const left = await windows.evaluate(() => document.querySelector('#list')!.scrollTop);
+	await windows.lift('m1');
+	await windows.moveTo('main', { x: 370, y: 275 });
+	await windows.waitUntil(isScrolled, left);
+	windows.release();
+	await windows.waitFor('drop on nothing');
+	expect(errors).toEqual([]);
 });
 
 test('drags selected text from the second window to the main one', async ({ windows }) => {

@@ -14,6 +14,7 @@ It holds what changed there up to commit c96a4c8e86c95a5998cd5f1eb31680cff1ff5fa
 
     @atlaskit/pragmatic-drag-and-drop 4.0.2
     @atlaskit/pragmatic-drag-and-drop-hitbox 3.0.1
+    @atlaskit/pragmatic-drag-and-drop-auto-scroll 3.2.3
 
 Each file taken from it says so in its header, and has been changed. "What differs from Pragmatic
 drag and drop" in README.md lists the changes.

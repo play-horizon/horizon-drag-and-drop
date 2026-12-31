@@ -54,6 +54,18 @@
 		"./tree-item": {
 			"types": "./dist/tree-item/index.d.ts",
 			"default": "./dist/tree-item/index.js"
+		},
+		"./auto-scroll/element": {
+			"types": "./dist/auto-scroll/element.d.ts",
+			"default": "./dist/auto-scroll/element.js"
+		},
+		"./auto-scroll/external": {
+			"types": "./dist/auto-scroll/external.d.ts",
+			"default": "./dist/auto-scroll/external.js"
+		},
+		"./auto-scroll/text-selection": {
+			"types": "./dist/auto-scroll/text-selection.d.ts",
+			"default": "./dist/auto-scroll/text-selection.js"
 		}
 	},
 	"scripts": {

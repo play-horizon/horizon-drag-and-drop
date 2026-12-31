@@ -87,6 +87,11 @@ function stopTracking(ownerDocument: Document, view: Window): void {
 	}
 }
 
+/** Whether the page of a tracked window is gone: the window closed, or shows another page. */
+export function hasClosed(page: Document): boolean {
+	return closedDocuments.has(page);
+}
+
 /** Runs `bindIn` for every window tracked now or later, until the cleanup. */
 export function bindInEveryWindow(bindIn: BindFn): CleanupFn {
 	const binding = { bindIn, cleanups: new Map<Window, CleanupFn>() };

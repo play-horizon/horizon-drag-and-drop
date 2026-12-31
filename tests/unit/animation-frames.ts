@@ -22,12 +22,12 @@ export function installAnimationFrames(view: Window = window): void {
 	};
 }
 
-/** Runs the callbacks stored so far. */
-export function nextAnimationFrame(view: Window = window): void {
+/** Runs the callbacks stored so far, `duration` milliseconds after the frame before. */
+export function nextAnimationFrame(view: Window = window, duration = 1000 / 60): void {
 	const callbacks = waiting.get(view);
 	const inThisFrame = Array.from(callbacks?.values() ?? []);
 	callbacks?.clear();
-	now += 1000 / 60;
+	now += duration;
 	for (const callback of inThisFrame) {
 		callback(now);
 	}
