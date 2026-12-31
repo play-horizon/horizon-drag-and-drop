@@ -8,6 +8,7 @@ import type * as autoScroll from '../../src/auto-scroll/element.ts';
 import type * as element from '../../src/element/index.ts';
 import type * as textSelection from '../../src/text-selection/index.ts';
 import type { DragLocation } from '../../src/types.ts';
+import { printDragEvents, recordDragEvents } from './drag-events.ts';
 import { framePage, mainPage, openerPage, secondPage, servePages } from './pages.ts';
 import { placeFrontWindow, type Point, type Rectangle, Screen } from './screen.ts';
 
@@ -126,6 +127,7 @@ export class TwoWindows {
 			},
 			{ left: cardsLeft.main, top: iframeTop, framePage }
 		);
+		await recordDragEvents(page);
 
 		const origins = {} as Record<WindowName, Point>;
 		for (const [name, view] of [
@@ -498,9 +500,14 @@ export const test = base.extend<{ windows: TwoWindows }, { screenOfWorker: Scree
 	],
 	// the window keeps the size its browser gives it, which its page's content follows
 	viewport: null,
-	windows: async ({ context, page, screenOfWorker }, use) => {
+	windows: async ({ browserName, context, page, screenOfWorker }, use, testInfo) => {
 		await servePages(context);
-		await use(await TwoWindows.open(page, screenOfWorker));
+		const windows = await TwoWindows.open(page, screenOfWorker);
+		await use(windows);
+		if (testInfo.status !== testInfo.expectedStatus) {
+			const events = await windows.evaluate(() => window.dragEvents);
+			printDragEvents(`${testInfo.title} in ${browserName}`, events);
+		}
 		// a test that fails leaves the button pressed, for the next one too on a desktop's screen
 		if (screenOfWorker.isPressed) {
 			screenOfWorker.release();

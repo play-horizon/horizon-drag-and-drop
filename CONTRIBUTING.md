@@ -64,6 +64,9 @@ browsers.
   Accessibility, and accept when the system asks to let it control System Events, which places
   WebKit's windows.
 
+When a test of the drags between windows fails, it prints the drag events the browser sent to each
+window, until that window closes, reloads or shows another page.
+
 They don't cover:
 
 - **The released browsers** (Safari, Chrome, Edge, Firefox): the tests run the builds of WebKit,
