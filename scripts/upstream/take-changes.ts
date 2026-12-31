@@ -1,8 +1,7 @@
 /**
- * Applies to a copy of this repository what changed in the original library since the commit NOTICE
- * names: each changed file is merged in the one of ours that comes from it (`places.json`), and a
- * change with no such file is saved as a patch, to place by hand. It reads the original's files and
- * runs none of them.
+ * Applies to a copy of this repository what changed upstream since the commit NOTICE names: each
+ * changed file is merged in the one of ours that comes from it (`places.json`), and a change with no
+ * such file is saved as a patch, to apply by hand. It reads upstream's files and runs none of them.
  * @module
  */
 import { execFileSync } from 'node:child_process';
@@ -16,8 +15,8 @@ import { moveOrigin, readCommit } from './notice.ts';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 
-/** Where the changes to place by hand are saved. The unit tests fail while it holds one. */
-export const toPlace = 'scripts/upstream/to-place';
+/** Where the changes to apply by hand are saved. The unit tests fail while it holds one. */
+export const toApply = 'scripts/upstream/to-apply';
 
 /** What we watch in the folder of each package: the rest is documentation, examples and builds. */
 const watched = ['src', '__tests__/unit', 'LICENSE.md'];
@@ -27,7 +26,7 @@ export interface Commit {
 	readonly day: string;
 }
 
-/** A change of a file of the original, and our file it went to. */
+/** A change of an upstream file, and our file it went to. */
 export interface Change {
 	readonly from: string;
 	readonly to: string;
@@ -39,13 +38,13 @@ export interface TakenChanges {
 	readonly commits: readonly Commit[];
 	readonly merged: readonly Change[];
 	readonly conflicts: readonly Change[];
-	readonly toPlace: readonly Change[];
-	/** The entries added to the changelogs of the original. */
+	readonly toApply: readonly Change[];
+	/** The entries added to upstream's changelogs. */
 	readonly changelog: string;
 }
 
 /**
- * Applies the changes to the repository at `directory`, which holds the original's commits too, up
+ * Applies the changes to the repository at `directory`, which holds upstream's commits too, up
  * to its commit `head`. Gives `undefined`, and writes nothing, when none of them concerns us.
  *
  * @throws When the commit NOTICE names isn't in the history of `head`, or a part we watch is gone.
@@ -80,7 +79,7 @@ export function takeChanges(directory: string, head: string): TakenChanges | und
 	const conflicts: Change[] = [];
 	const patches: Change[] = [];
 	const savePatch = (from: string) => {
-		const to = `${toPlace}/${after.slice(0, 7)}/${from}.patch`;
+		const to = `${toApply}/${after.slice(0, 7)}/${from}.patch`;
 		write(to, diff(['--binary'], [from]));
 		patches.push({ from, to });
 	};
@@ -127,7 +126,7 @@ export function takeChanges(directory: string, head: string): TakenChanges | und
 			.map((line) => ({ hash: line.slice(0, 40), day: line.slice(41) })),
 		merged,
 		conflicts,
-		toPlace: patches,
+		toApply: patches,
 		changelog: changelog
 			.split('\n')
 			.filter((line) => line.startsWith('+') && !line.startsWith('+++'))

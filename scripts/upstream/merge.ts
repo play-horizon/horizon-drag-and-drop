@@ -1,7 +1,7 @@
 /**
- * Merges a change of the original library in one of our files, which come from it but were moved,
- * renamed, reformatted and edited: both versions of the original are first brought nearer to ours,
- * so that only what really changed on both sides conflicts.
+ * Merges an upstream change in one of our files, which come from upstream but were moved, renamed,
+ * reformatted and edited: both upstream versions are first brought nearer to ours, so that only what
+ * really changed on both sides conflicts.
  * @module
  */
 import { spawnSync } from 'node:child_process';
@@ -9,7 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-/** Where each file of the original we have a version of is here. */
+/** Where each upstream file we have a version of is here. */
 export type Places = Readonly<Record<string, string>>;
 
 export interface Merged {
@@ -19,7 +19,7 @@ export interface Merged {
 }
 
 /**
- * The source of a file of the original, without the comments for its linter, with Vitest's names for
+ * The source of an upstream file, without the comments for its linter, with Vitest's names for
  * Jest's, and with its imports leading to our files.
  */
 export function bringNearer(source: string, file: string, places: Places): string {
@@ -41,15 +41,15 @@ export function bringNearer(source: string, file: string, places: Places): strin
 		});
 }
 
-/** Our file for a module of the original, which its imports name without an extension. */
+/** Our file for an upstream module, which its imports name without an extension. */
 function placeOf(module: string, places: Places): string | undefined {
 	return places[`${module}.ts`] ?? places[`${module}.tsx`];
 }
 
-/** The header of our files, which the original's don't have. */
+/** The header of our files, which upstream's don't have. */
 const headerPattern = /^\/\*\*(?:(?!\*\/)[^])*@module\n \*\/\n/;
 
-/** Merges in `ours` what changed from `before` to `after`, the original's at the commit `commit`. */
+/** Merges in `ours` what changed from `before` to `after`, upstream's at the commit `commit`. */
 export function merge(ours: string, before: string, after: string, commit: string): Merged {
 	const header = headerPattern.exec(ours)?.[0] ?? '';
 	const directory = mkdtempSync(path.join(tmpdir(), 'merge-'));
@@ -61,7 +61,7 @@ export function merge(ours: string, before: string, after: string, commit: strin
 				return file;
 			}
 		);
-		const labels = ['ours', 'the original before', `the original at ${commit}`];
+		const labels = ['ours', 'upstream before', `upstream at ${commit}`];
 		const result = spawnSync(
 			'git',
 			['merge-file', '-p', '--zdiff3', ...labels.flatMap((label) => ['-L', label]), ...files],

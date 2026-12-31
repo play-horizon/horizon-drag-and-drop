@@ -1,7 +1,7 @@
 # Contributing to horizon-drag-and-drop
 
 Thanks for helping. horizon-drag-and-drop is a drag and drop library for any framework, published
-under the Apache License 2.0. It is a modified copy of Atlassian's Pragmatic drag and drop, which
+under the Apache License 2.0. It is a fork of Atlassian's Pragmatic drag and drop, which
 [NOTICE](./NOTICE) credits. Bug reports, fixes and docs are all welcome.
 
 ## Before you start
@@ -112,9 +112,9 @@ The built package is kept for a day: if the publication to npm failed longer ago
 the jobs again. If npm holds the version and the tag still can't be made, create the release by hand:
 `gh release create v<version> --target <commit> --generate-notes`.
 
-## Changes of the original
+## Upstream changes
 
-Every Monday (and on demand from the Actions tab), **Changes of the original**
+Every Monday (and on demand from the Actions tab), **Upstream changes**
 (`.github/workflows/upstream.yml`) looks at what changed in Pragmatic drag and drop since the commit
 that [NOTICE](./NOTICE) names, in the source, the unit tests and the licence of the packages in
 `scripts/upstream/places.json`. It leaves out dependencies, versions, builds, documentation and the
@@ -122,28 +122,28 @@ other packages. When something concerns us, it opens a pull request, or adds a c
 to the one that is still open. When nothing does, it changes nothing, and the next run looks from
 the same commit.
 
-`scripts/upstream` does the work, and runs none of the original's code:
+`scripts/upstream` does the work, and runs none of upstream's code:
 
-- `places.json` says where each file of the original is here. A change goes to our file by a
-  three-way merge, once both versions of the original have our format, our imports and Vitest's names.
+- `places.json` says where each upstream file is here. A change goes to our file by a
+  three-way merge, once both upstream versions have our format, our imports and Vitest's names.
   A change of format or of their linter's comments alone is nothing.
 - **A conflict** stays in the file, between git's markers.
 - **Any other change** (a new file, a removed one, one we have no version of, a licence) is saved as
-  a patch in `scripts/upstream/to-place`. Place by hand what we want of it, then delete the patch.
+  a patch in `scripts/upstream/to-apply`. Apply by hand what we want of it, then delete the patch.
 
 The checks fail while a marker or a patch is left. They wait for a maintainer, who reads the change
 and starts them with "Approve workflows to run": this is code from outside that nobody has read yet.
 
 When you finish such a pull request:
 
-- Give each new file that comes from the original the header of the others ("Modified from
+- Give each new file that comes from upstream the header of the others ("Modified from
   Atlassian's Pragmatic drag and drop (NOTICE)."), and its place in `places.json`. A file you move
   here changes its place there too.
 - Keep NOTICE as the pull request leaves it: it is where the next run starts. To refuse a change,
   undo it in the pull request and merge the rest: closed, it would come back the next Monday.
-- A change of the original's licence or copyright notices goes in NOTICE and LICENSE.
+- A change of upstream's licence or copyright notices goes in NOTICE and LICENSE.
 
-To follow one more package of the original, take its files as they are at the commit NOTICE names,
+To follow one more upstream package, take its files as they are at the commit NOTICE names,
 add its files to `places.json` and its line to NOTICE.
 
 ## Daily checks

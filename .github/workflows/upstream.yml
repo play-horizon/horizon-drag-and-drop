@@ -1,10 +1,10 @@
-name: Changes of the original
+name: Upstream changes
 
-# Once a week, opens a pull request with what changed in the original library, Pragmatic drag and
-# drop, in the parts this one comes from (scripts/upstream, CONTRIBUTING.md). When the last one is
-# still open, it adds a commit and a comment to it. It opens none when nothing there concerns us.
+# Once a week, opens a pull request with what changed upstream, in Pragmatic drag and drop, in
+# the parts this library comes from (scripts/upstream, CONTRIBUTING.md). When the last one is still
+# open, it adds a commit and a comment to it. It opens none when nothing there concerns us.
 #
-# The original's files come from outside. `take` reads them and merges them in ours, with no
+# Upstream's files come from outside. `take` reads them and merges them in ours, with no
 # permission to write, and never runs them. `propose` writes, from the patch `take` hands on, and
 # only in the folders such a patch can touch. Opening a pull request needs the repository's setting
 # "Allow GitHub Actions to create and approve pull requests", but no workflow here ever approves or
@@ -123,7 +123,7 @@ jobs:
           git diff --cached --name-only --no-renames -z |
             while IFS= read -r -d '' file; do
               case "$file" in
-                NOTICE | src/* | tests/unit/* | scripts/upstream/to-place/*) ;;
+                NOTICE | src/* | tests/unit/* | scripts/upstream/to-apply/*) ;;
                 *)
                   echo "::error::the patch changes $file"
                   exit 1
@@ -132,7 +132,7 @@ jobs:
             done
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit --quiet --message "CHORE: take the original's latest changes"
+          git commit --quiet --message "CHORE: take upstream's latest changes"
 
       # A push that a person's one came before is refused: the next run takes the same changes. A
       # branch without its pull request would stay unseen.
@@ -147,7 +147,7 @@ jobs:
           if [ -n "$NUMBER" ]; then
             gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/report.md"
           elif ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
-            --title "CHORE: take the original's latest changes" --body-file "$RUNNER_TEMP/report.md"; then
+            --title "CHORE: take upstream's latest changes" --body-file "$RUNNER_TEMP/report.md"; then
             git push "$remote" --delete "$BRANCH"
             exit 1
           fi

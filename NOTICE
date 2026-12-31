@@ -1,7 +1,7 @@
 horizon-drag-and-drop
 Copyright 2026 Horizon
 
-This package is a modified copy of parts of Pragmatic drag and drop
+This package is a fork of Atlassian's Pragmatic drag and drop
 (https://github.com/atlassian/pragmatic-drag-and-drop), licensed under the Apache License,
 Version 2.0:
 

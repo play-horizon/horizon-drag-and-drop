@@ -13,7 +13,7 @@ Drag and drop on the browser's own drag events, for any framework or none: eleme
 files and text from other applications, and dragged text selections. It also has the hitboxes to
 reorder lists and trees. Drags also work in the windows a page opens, and from one to another.
 
-**This is a modified copy of Atlassian's
+**This is a fork of Atlassian's
 [Pragmatic drag and drop](https://github.com/atlassian/pragmatic-drag-and-drop).** It starts from
 version 4.0.2 of its core and 3.0.1 of its hitbox package, at commit
 [`c96a4c8`](https://github.com/atlassian/pragmatic-drag-and-drop/commit/c96a4c8e86c95a5998cd5f1eb31680cff1ff5fab).
@@ -218,4 +218,4 @@ Compared with the versions [NOTICE](./NOTICE) names:
 
 ## License
 
-[Apache License 2.0](./LICENSE). [NOTICE](./NOTICE) holds the copyright notices of the original.
+[Apache License 2.0](./LICENSE). [NOTICE](./NOTICE) holds Atlassian's copyright notices.

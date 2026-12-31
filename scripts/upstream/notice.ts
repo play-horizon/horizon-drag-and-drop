@@ -1,6 +1,6 @@
 /**
- * What NOTICE says of the original library: the commit whose changes we have looked at, where the
- * next search starts, and the versions of the packages this one comes from.
+ * What NOTICE says of upstream: the commit whose changes we have looked at, where the next search
+ * starts, and the versions of the packages this one comes from.
  * @module
  */
 
@@ -11,12 +11,12 @@ const packagePattern = /^( +@atlaskit\/pragmatic-drag-and-drop)(?:-([a-z-]+))? \
 export function readCommit(notice: string): string {
 	const commit = commitPattern.exec(notice)?.[1];
 	if (commit === undefined) {
-		throw new Error("NOTICE doesn't name the commit of the original.");
+		throw new Error("NOTICE doesn't name upstream's commit.");
 	}
 	return commit;
 }
 
-/** The folders of the packages NOTICE lists, in the original's repository. */
+/** The folders of the packages NOTICE lists, in upstream's repository. */
 export function readPackages(notice: string): string[] {
 	return [...notice.matchAll(packagePattern)].map(([, , name]) => toFolder(name));
 }
