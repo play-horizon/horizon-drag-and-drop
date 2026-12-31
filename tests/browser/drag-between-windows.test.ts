@@ -117,10 +117,6 @@ for (const { name, card, close } of [
 		browserName,
 		windows
 	}) => {
-		test.skip(
-			name === 'window' && browserName === 'webkit' && process.platform === 'darwin',
-			"Playwright's WebKit crashes on macOS when the window under a drag closes, even with no library"
-		);
 		await windows.lift('m1');
 		await windows.moveToCard(card);
 		await windows.waitForLast(`over ${card}`);
